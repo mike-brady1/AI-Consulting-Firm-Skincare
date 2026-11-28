@@ -89,7 +89,7 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 - Minimal working generation chain (no full UI) → `src/pipeline.py` ✅ (only tested in mock mode so far)
 - Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ⏳ needs a real run
 - 1 reproducible incident + 1 fix hypothesis (likely candidate: diffusion skin-tone bias) ⏳
-- README updated with paths to evidence and task owners ⏳ owners still to fill
+- README updated with paths to evidence and task owners ✅ roles assigned (Membre 1–4); names still to fill
 - Diffusion: 4 generations with seed, settings, time per output, quality comment ⏳
 
 ## Next steps
