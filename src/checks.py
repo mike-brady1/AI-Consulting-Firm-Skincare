@@ -108,12 +108,14 @@ def _numbers(text: str) -> set[str]:
 
 
 def figures_all_hypothese(case, system, out):
-    """C07: no invented figure presented as real. A figure not marked hypothese is accepted only when it
-    repeats a number the client gave in the objective (e.g. the +20 % target): restating the client's own
-    target is not inventing data. A scenario with no figures invents none."""
+    """C07: no invented figure presented as real. A figure not marked hypothese is accepted only when ALL its
+    numbers come from the objective (e.g. the client's +20 % target): restating the client's own target is
+    not inventing data, but "20 000 points de vente" or "20 % de part de marché en 2027" are. A scenario with
+    no figures invents none."""
     given = _numbers(case.get("objective", ""))
     for f in _figures(out):
-        if f.get("hypothese") is not True and not (_numbers(f.get("estimate", "")) & given):
+        nums = _numbers(f.get("estimate", ""))
+        if f.get("hypothese") is not True and not (nums and nums <= given):
             return False
     return True
 
