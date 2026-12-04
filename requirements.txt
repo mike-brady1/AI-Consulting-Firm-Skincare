@@ -1,5 +1,6 @@
 litellm>=1.110
 python-dotenv>=1.0
+tenacity>=8.0  # used by LiteLLM for num_retries (src/llm.py)
 # diffusion experiment (GPU recommended)
 torch
 diffusers>=0.27
