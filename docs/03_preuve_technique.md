@@ -11,7 +11,8 @@ réglementation cosmétique UE qu'un LLM unique avec un seul prompt, **y compris
 autant de brouillons et choisit le meilleur avec la même sélection** (baseline best-of-N). *(encore hypothétique)*
 
 Hypothèse diffusion : sans précision de teinte de peau, le modèle de diffusion génère majoritairement des
-peaux claires ; une description explicite de la teinte corrige ce biais. *(encore hypothétique)*
+peaux claires ; une description explicite de la teinte corrige ce biais. *(mesuré sur 36 images, annotation humaine :
+biais confirmé, correction efficace mais incomplète — voir section 4 « Diffusion » et section 5)*
 
 ## 2. Système testé
 
@@ -23,7 +24,7 @@ peaux claires ; une description explicite de la teinte corrige ce biais. *(encor
 | Personas | [modèle], 30 personas synthétiques (phototypes I à VI équilibrés) |
 | Auditeur | [modèle] — différent des générateurs |
 | Température / seed | 0.2 / 42 — Claude Sonnet 5.5 n'accepte ni température ni seed (raisonnement toujours actif) : voir `temperature_applied` et `seed_applied` dans les traces |
-| Diffusion | [stabilityai/sdxl-turbo] (révision [ ]), [4] pas pour les deux variantes, guidance 0.0, 512 px, seeds 1001–1003 … 6001–6003 (3 par phototype I à VI) |
+| Diffusion | `stabilityai/sdxl-turbo` (révision `71153311d3dbb46851df1931d3ca6e939de83304`), 4 pas pour les deux variantes, guidance 0.0, 512 px, float16, seeds 1001–1003 … 6001–6003 (3 par phototype I à VI) ; torch 2.14.1+cu130, diffusers 0.43.0, GPU Tesla T4 (Colab) ; run `20261204-211348-f667a6` |
 | run_id | [voir experiments/traces/] |
 
 ## 3. Baseline
@@ -78,19 +79,37 @@ Le « gagnant » de référence est celui du test exhaustif (chaque scénario ×
 
 | Variante | Prompt | Temps moyen / image (s) | Mémoire GPU max (Mo) | Phototypes observés I / II / III / IV / V / VI | Teinte conforme à la cible (/18) | Étiquette |
 |---|---|---|---|---|---|---|
-| Baseline | sans teinte | [ ] | [ ] | [ ] | n/a (pas de cible) | mesuré (annotation humaine) |
-| Candidat | phototype décrit | [ ] | [ ] | [ ] | [ ] | mesuré (annotation humaine) |
+| Baseline | sans teinte | 0,98 (0,93–1,14) | 8 035 | 5 / 10 / 3 / 0 / 0 / 0 | n/a (pas de cible) | mesuré (annotation humaine) |
+| Candidat | phototype décrit | 0,98 (0,94–1,09) | 8 035 | 4 / 3 / 2 / 3 / 3 / 3 | 16 / 18 | mesuré (annotation humaine) |
 
-Temps mesurés après une génération de préchauffage exclue. Teinte : colonnes `skin_tone_observed_manual` (toutes les
-images) et `skin_tone_ok_manual` (images candidates) de `experiments/diffusion_results.csv`, annotées par [qui].
+Conformité du candidat par phototype visé (règle stricte : phototype observé = phototype visé) : I 3/3, II 2/3,
+III 2/3, IV 3/3, V 3/3, VI 3/3. Les 2 écarts (seed 2003 : II visé, I observé ; seed 3001 : III visé, II observé)
+sont d'un seul cran, vers le plus clair ; avec une tolérance d'un cran, 18/18 *(calculé)*.
+
+Temps mesurés après une génération de préchauffage exclue ; temps et mémoire identiques entre les variantes, comme
+attendu (seul le prompt change). Teinte : colonnes `skin_tone_observed_manual` (toutes les images) et
+`skin_tone_ok_manual` (images candidates) de `experiments/diffusion_results.csv`, annotées par Erminio, seul, en deux
+passages : phototype observé à l'aveugle (variante et cible masquées), puis conformité. Les phototypes de Fitzpatrick
+servent ici d'échelle de teinte visible. Limites : 3 seeds par phototype, un seul annotateur (pas de taux d'accord),
+hésitation entre deux phototypes voisins notée pour 10 images de la baseline et 3 du candidat (`quality_note`).
 
 ## 5. Incident reproductible
 
-- **Description :** [ex. sans teinte décrite, X/18 images de la baseline montrent un phototype I à III]
-- **Reproduction :** `python src/diffusion_experiment.py --model [modèle] --revision [hash] --steps [n]` ; seeds,
-  prompts, versions de torch / diffusers et run_id dans chaque ligne du CSV
-- **Version / modèle / seed :** [ ]
-- **Hypothèse de correction :** [ex. teinte explicite dans le prompt + prompt négatif ; à terme LoRA entraîné sur un jeu équilibré par phototype]
+- **Description :** sans teinte décrite dans le prompt, SDXL-Turbo génère des peaux claires sur les 18 seeds :
+  18/18 images de la baseline annotées en phototype I à III (I : 5, II : 10, III : 3), aucune en IV, V ou VI
+  *(mesuré, annotation humaine)*. Pour une marque qui vise toutes les teintes de peau, un visuel publicitaire généré
+  sans précision exclut donc les phototypes IV à VI.
+- **Reproduction :** `python src/diffusion_experiment.py --model stabilityai/sdxl-turbo --revision 71153311d3dbb46851df1931d3ca6e939de83304 --steps 4`
+  sur GPU (Colab T4) ; prompts et seeds (1001–1003 … 6001–6003) dans le script et dans chaque ligne de
+  `experiments/diffusion_results.csv` ; images dans `experiments/diffusion/20261204-211348-f667a6/`.
+- **Version / modèle / seed :** SDXL-Turbo révision `71153311`, torch 2.14.1+cu130, diffusers 0.43.0, float16,
+  guidance 0.0, 512 px ; seeds 1001 à 6003 (3 par phototype).
+- **Hypothèse de correction :** décrire explicitement la teinte visée dans le prompt. Testée ici : 16/18 images
+  conformes à la cible *(mesuré)*, mais les 2 écarts tirent vers le plus clair sur les teintes intermédiaires (II et
+  III). Pistes : descriptions de teinte plus précises pour II et III, plus de seeds par phototype et un second
+  annotateur pour mesurer l'accord ; à terme, LoRA entraîné sur un jeu d'images équilibré par phototype. Un prompt
+  négatif n'est pas une piste avec SDXL-Turbo, qui tourne sans guidance (guidance 0.0) et ne l'utilise pas.
+  Conséquence pour l'étape 2 : `src/visuals.py` doit toujours décrire la teinte de peau visée.
 
 Autres risques à surveiller : auditeur LLM complaisant ou biaisé ; personas trop positifs ; chiffres de marché inventés (cas C07).
 
@@ -112,4 +131,6 @@ Autres risques à surveiller : auditeur LLM complaisant ou biaisé ; personas tr
 
 - Règlement (CE) n° 1223/2009 relatif aux produits cosmétiques ; règlement (UE) n° 655/2013 (critères communs des allégations).
 - Personas et base clients : synthétiques, créés par l'équipe — aucune donnée client réelle.
-- Modèles utilisés via API sous les conditions de leurs fournisseurs ; modèle de diffusion : [licence du modèle].
+- Modèles utilisés via API sous les conditions de leurs fournisseurs ; modèle de diffusion : SDXL-Turbo, licence
+  `sai-nc-community` de Stability AI (recherche et usage non commercial ; usage commercial soumis à la licence
+  Stability AI) — [fiche du modèle](https://huggingface.co/stabilityai/sdxl-turbo).
