@@ -23,7 +23,7 @@ peaux claires ; une description explicite de la teinte corrige ce biais. *(encor
 | Personas | [modèle], 30 personas synthétiques (phototypes I à VI équilibrés) |
 | Auditeur | [modèle] — différent des générateurs |
 | Température / seed | 0.2 / 42 — Claude Sonnet 5.5 n'accepte ni température ni seed (raisonnement toujours actif) : voir `temperature_applied` et `seed_applied` dans les traces |
-| Diffusion | [stabilityai/sdxl-turbo], guidance 0.0, seeds 11/22/33/44 |
+| Diffusion | [stabilityai/sdxl-turbo] (révision [ ]), [4] pas pour les deux variantes, guidance 0.0, 512 px, seeds 1001–1003 … 6001–6003 (3 par phototype I à VI) |
 | run_id | [voir experiments/traces/] |
 
 ## 3. Baseline
@@ -36,7 +36,8 @@ peaux claires ; une description explicite de la teinte corrige ce biais. *(encor
 Pourquoi : le candidat choisit le meilleur de ses N scénarios. Face à la seule baseline simple, un meilleur score
 pourrait venir de ce choix et non de l'approche multi-LLM. **La comparaison qui compte est candidat vs best-of-N.**
 La ligne « tous les brouillons » donne la même comparaison sans aucune sélection.
-- **Diffusion :** 1 pas de débruitage (NFE = 1), prompt sans teinte de peau.
+- **Diffusion :** même modèle, mêmes pas, mêmes seeds ; seule différence : le prompt ne décrit aucune teinte de peau.
+  Le candidat ajoute la description du phototype visé. Une seule variable change.
 
 ## 4. Résultats
 
@@ -69,17 +70,21 @@ Les cas C01, C05, C07 et C08 demandent aussi une relecture humaine, listée en f
 
 Le « gagnant » de référence est celui du test exhaustif (chaque scénario × chaque client) sur la même exécution.
 
-### Diffusion — 4 générations × 2 variantes
+### Diffusion — 18 seeds × 2 variantes (6 phototypes × 3 seeds), même nombre de pas
 
-| Variante | Pas (NFE) | Temps moyen / image (s) | Mémoire GPU max (Mo) | Teinte conforme à la cible (/4) | Étiquette |
-|---|---|---|---|---|---|
-| Baseline | 1 | [ ] | [ ] | [ ] | mesuré |
-| Candidat | 4 | [ ] | [ ] | [ ] | mesuré (annotation humaine) |
+| Variante | Prompt | Temps moyen / image (s) | Mémoire GPU max (Mo) | Phototypes observés I / II / III / IV / V / VI | Teinte conforme à la cible (/18) | Étiquette |
+|---|---|---|---|---|---|---|
+| Baseline | sans teinte | [ ] | [ ] | [ ] | n/a (pas de cible) | mesuré (annotation humaine) |
+| Candidat | phototype décrit | [ ] | [ ] | [ ] | [ ] | mesuré (annotation humaine) |
+
+Temps mesurés après une génération de préchauffage exclue. Teinte : colonnes `skin_tone_observed_manual` (toutes les
+images) et `skin_tone_ok_manual` (images candidates) de `experiments/diffusion_results.csv`, annotées par [qui].
 
 ## 5. Incident reproductible
 
-- **Description :** [ex. sur les seeds 11–44, la baseline génère X/4 peaux claires quelle que soit la cible]
-- **Reproduction :** `python src/diffusion_experiment.py --model [modèle]`, seeds et prompts dans le script
+- **Description :** [ex. sans teinte décrite, X/18 images de la baseline montrent un phototype I à III]
+- **Reproduction :** `python src/diffusion_experiment.py --model [modèle] --revision [hash] --steps [n]` ; seeds,
+  prompts, versions de torch / diffusers et run_id dans chaque ligne du CSV
 - **Version / modèle / seed :** [ ]
 - **Hypothèse de correction :** [ex. teinte explicite dans le prompt + prompt négatif ; à terme LoRA entraîné sur un jeu équilibré par phototype]
 
