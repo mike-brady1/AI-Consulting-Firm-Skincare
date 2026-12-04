@@ -14,7 +14,7 @@ Chacun travaille sur sa propre branche et ouvre une pull request relue par son b
 | 30 personas synthétiques, phototypes I à VI équilibrés | `data/personas.json`, `src/make_personas.py` | fait, encore hypothétiques |
 | Bandit (Thompson « top-two » + arrêt anticipé), rejeu hors ligne, tests | `src/bandit.py`, `src/bandit_eval.py`, `tests/test_bandit.py` | fait, *calculé* sur données synthétiques |
 | Comparaison équitable : baseline best-of-N, mêmes KPI pour tous les audits | `src/pipeline.py`, `src/run_eval.py` | fait |
-| Vérification des clés API, arrêt d'une exécution s'il manque une clé | `src/check_keys.py` | PR #3, en attente de relecture |
+| Vérification des clés API, arrêt d'une exécution s'il manque une clé | `src/check_keys.py` | fait (PR #3 fusionnée) |
 | Présentation de 6 diapositives (projet + analyse de marché sourcée) | `docs/presentation_projet.pptx` | fait, chiffres du projet à ajouter |
 | Script de l'expérience diffusion | `src/diffusion_experiment.py` | écrit, pas exécuté, à corriger (deux variables changent à la fois) |
 | Comptes API | Anthropic : mike-brady1 · Google : Joseph · OpenAI : Erminio · Mistral : Arthur | ouverts ; les 4 clés restent à réunir chez mike-brady1 |
@@ -105,7 +105,7 @@ Trois étapes, à caler sur les dates du cours :
 ### Joseph — Interface « Mini Netflix » et livrables
 
 **Étape 1**
-- Relire et fusionner la PR #3 avec un deuxième relecteur.
+- Relire les pull requests ouvertes de l'équipe et les fusionner avec un deuxième relecteur.
 - Maquette de l'interface sur les sorties de `MOCK=1 python src/run_eval.py` (aucune clé nécessaire) : cartes
   *comment* / *qui* / *chiffre*, couronne pour le gagnant. Proposition : Streamlit (Python, même dépôt).
   Pousser `ui/app.py` et une capture d'écran.
