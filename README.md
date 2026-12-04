@@ -34,6 +34,7 @@ Objectifs client ─► Orchestrateur (MT) ─► Générateurs (multi-LLM) ─�
 ```bash
 pip install -r requirements.txt
 cp .env.example .env          # puis renseigner les clés API (ne jamais commiter .env)
+python src/check_keys.py      # un appel minuscule par fournisseur : ok / manquante / erreur, pour chaque clé
 
 MOCK=1 python src/run_eval.py # test de plomberie hors ligne : résultats NON valides
 python src/run_eval.py        # vraie exécution : candidat, baseline simple et baseline best-of-N sur tests/cases.json
@@ -80,15 +81,24 @@ Pour régénérer la base de clients : `python src/make_personas.py --n 30 --see
 ## Fournisseurs et clés API
 
 Quatre fournisseurs, un compte (et une clé) par fournisseur : les crédits s'achètent par fournisseur, pas par modèle.
-Un seul compte par fournisseur suffit pour l'équipe (inviter les membres) ; chaque personne qui lance `run_eval.py`
-a besoin des quatre clés dans son `.env`.
 
-| Fournisseur | Modèle (`.env.example`) | Rôles | Clé |
-|---|---|---|---|
-| Anthropic | `claude-sonnet-5-5` | orchestrateur, générateur « croissance » | `ANTHROPIC_API_KEY` |
-| OpenAI | `gpt-4o-mini` | générateur « coûts », personas, baseline | `OPENAI_API_KEY` |
-| Google | `gemini-flash-latest` | générateur « marque » | `GEMINI_API_KEY` |
-| Mistral | `mistral-large-latest` | auditeur (différent de tous les générateurs) | `MISTRAL_API_KEY` |
+| Fournisseur | Modèle (`.env.example`) | Rôles | Clé | Compte détenu par |
+|---|---|---|---|---|
+| Anthropic | `claude-sonnet-5-5` | orchestrateur, générateur « croissance » | `ANTHROPIC_API_KEY` | mike-brady1 |
+| OpenAI | `gpt-4o-mini` | générateur « coûts », personas, baseline | `OPENAI_API_KEY` | Erminio |
+| Google | `gemini-flash-latest` | générateur « marque » | `GEMINI_API_KEY` | Joseph |
+| Mistral | `mistral-large-latest` | auditeur (différent de tous les générateurs) | `MISTRAL_API_KEY` | Arthur |
+
+**Une exécution réelle a besoin des quatre clés dans le même `.env`** : chaque cas appelle les quatre fournisseurs.
+`run_eval.py` s'arrête avant tout appel s'il en manque une.
+
+1. Chacun vérifie d'abord sa propre clé : mettre uniquement sa clé dans `.env`, lancer `python src/check_keys.py`,
+   et obtenir « ok » sur sa ligne (les trois autres s'affichent « missing », c'est normal).
+2. La personne qui lance les exécutions (Membre 1) réunit ensuite les quatre clés. Le plus sûr : chaque détenteur
+   l'invite comme membre de son organisation ou projet sur la plateforme du fournisseur, et elle crée sa propre clé.
+   Sinon, transmettre la clé par un gestionnaire de mots de passe, **jamais** par chat, e-mail, capture d'écran ou
+   dans le dépôt. Fixer une limite de dépenses sur chaque compte quand la plateforme le permet.
+3. `python src/check_keys.py` doit afficher « ok » sur les quatre lignes avant `python src/run_eval.py`.
 
 Pour revenir à trois fournisseurs, retirer l'entrée `gemini/...` de `GENERATOR_MODELS`.
 Les alias `...-latest` évoluent : la version réellement utilisée est notée dans les traces (`model_served`).

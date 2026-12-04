@@ -52,6 +52,17 @@ def parse_json(text: str):
     return None
 
 
+def missing_keys(models: list[str]) -> dict[str, list[str]]:
+    """{model: API key names to set} for every model whose key is not in the environment (no API call)."""
+    import litellm
+    missing = {}
+    for model in dict.fromkeys(models):
+        check = litellm.validate_environment(model=model)
+        if not check.get("keys_in_environment"):
+            missing[model] = check.get("missing_keys") or ["(unknown key name)"]
+    return missing
+
+
 @functools.lru_cache(maxsize=None)
 def seed_supported(model: str) -> bool:
     """True if LiteLLM can pass `seed` to this model's provider."""

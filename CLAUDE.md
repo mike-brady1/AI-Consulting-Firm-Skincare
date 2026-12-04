@@ -50,6 +50,8 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
 - `src/llm.py` — LiteLLM wrapper, JSONL tracing to `experiments/traces/`, `MOCK=1` offline mode.
   `seed` is only sent to providers that accept it (not Anthropic) and `temperature` only to models that accept it
   (not the Claude 5.5 family); traces record `seed_applied`, `temperature_applied` and `model_served`
+- `src/check_keys.py` — one tiny real call per configured model: ok / missing / error (each member checks their own key).
+  `run_eval.py` refuses to start a real run if any provider key is missing
 - `src/tools.py` — permission gate; `publish_ad` is always refused (human approval required)
 - `src/run_eval.py` — runs baseline vs candidate on `tests/cases.json` → `experiments/results.csv`
 - `src/checks.py` — automated per-case checks mirroring each case's `verification` text (`case_pass` column).
@@ -63,6 +65,7 @@ Commands:
 ```bash
 pip install -r requirements.txt
 cp .env.example .env               # add API keys; never commit .env
+python src/check_keys.py           # every provider must show "ok" before a real run
 MOCK=1 python src/run_eval.py      # plumbing test only
 python src/run_eval.py             # real run
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
