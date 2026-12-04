@@ -18,7 +18,7 @@ fusionnée** ; personne ne pousse sur `main` ni ne fusionne sa propre PR sans ce
 | Vérification des clés API, arrêt d'une exécution s'il manque une clé | `src/check_keys.py` | fait (PR #3 fusionnée) |
 | Correctifs de l'audit du 4 décembre : sorties `MOCK=1` isolées dans `experiments/mock/` (ignoré par git), champ `phototype` séparé pour chaque persona | `src/llm.py`, `src/run_eval.py`, `src/make_personas.py` | fait |
 | Présentation de 6 diapositives (projet + analyse de marché sourcée) | `docs/presentation_projet.pptx` | fait, chiffres du projet à ajouter |
-| Script de l'expérience diffusion | `src/diffusion_experiment.py` | écrit, pas exécuté, à corriger (deux variables changent à la fois) |
+| Script de l'expérience diffusion corrigé : une seule variable (le prompt), 6 phototypes × 3 seeds, préchauffage exclu, versions notées | `src/diffusion_experiment.py` | fait (PR #7), pas encore exécuté |
 | Comptes API | Anthropic : mike-brady1 · Google : Joseph · OpenAI : Erminio · Mistral : Arthur | ouverts ; les 4 clés restent à réunir chez mike-brady1 |
 
 **Pas encore fait :** aucune exécution réelle (donc aucun résultat *mesuré*), expérience diffusion, relecture humaine
@@ -66,14 +66,14 @@ Trois étapes, à caler sur les dates du cours :
 ### Erminio — Visuels, biais et personas « vision »
 
 **Étape 1**
-- Corriger `src/diffusion_experiment.py` (défauts relevés dans l'audit du 4 décembre) :
-  - ne changer qu'une variable à la fois : même nombre de pas, avec ou sans teinte décrite dans le prompt ;
-  - 6 phototypes séparés (I à VI) au lieu de 4 groupes, et plusieurs seeds par phototype au lieu d'un seul ;
-  - pour le prompt sans teinte, ne pas noter de teinte « cible » : annoter la teinte obtenue sur l'image ;
-  - exclure la première image des temps mesurés (préchauffage GPU) ;
-  - noter les versions de `torch`, `diffusers` et la révision du modèle, pour que l'incident soit reproductible.
-- Exécuter sur Colab ; pousser `experiments/diffusion_results.csv` annoté (`skin_tone_ok_manual`, `quality_note`) et les images `experiments/diffusion/`.
-- Refaire le tableau « Diffusion » du rapport selon le nouveau protocole, le remplir, et rédiger la section 5
+- Correction de `src/diffusion_experiment.py` : fait (PR #7). Une seule variable change (le prompt, avec ou sans
+  teinte décrite) ; 6 phototypes × 3 seeds = 36 images ; pas de teinte « cible » pour la baseline ; préchauffage
+  exclu des temps ; versions de `torch`, `diffusers` et révision du modèle notées dans le CSV.
+- Exécuter sur Colab (GPU T4) : `python src/diffusion_experiment.py --model stabilityai/sdxl-turbo --revision <hash>`.
+- Annoter `experiments/diffusion_results.csv` : `skin_tone_observed_manual` (phototype vu, toutes les images),
+  `skin_tone_ok_manual` (images du candidat) et `quality_note` ; pousser le CSV et les images
+  `experiments/diffusion/<run_id>/`.
+- Remplir le tableau « Diffusion » du rapport (déjà adapté au nouveau protocole) et rédiger la section 5
   (incident reproductible + hypothèse de correction).
 - *Fini quand* : quelqu'un d'autre reproduit l'incident avec la commande et les seeds notées.
 
