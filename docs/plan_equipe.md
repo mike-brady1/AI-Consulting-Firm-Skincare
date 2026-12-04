@@ -18,7 +18,8 @@ fusionnée** ; personne ne pousse sur `main` ni ne fusionne sa propre PR sans ce
 | Vérification des clés API, arrêt d'une exécution s'il manque une clé | `src/check_keys.py` | fait (PR #3 fusionnée) |
 | Correctifs de l'audit du 4 décembre : sorties `MOCK=1` isolées dans `experiments/mock/` (ignoré par git), champ `phototype` séparé pour chaque persona | `src/llm.py`, `src/run_eval.py`, `src/make_personas.py` | fait |
 | Présentation de 6 diapositives (projet + analyse de marché sourcée) | `docs/presentation_projet.pptx` | fait, chiffres du projet à ajouter |
-| Script de l'expérience diffusion corrigé : une seule variable (le prompt), 6 phototypes × 3 seeds, préchauffage exclu, versions notées | `src/diffusion_experiment.py` | fait (PR #7), pas encore exécuté |
+| Script de l'expérience diffusion corrigé : une seule variable (le prompt), 6 phototypes × 3 seeds, préchauffage exclu, versions notées | `src/diffusion_experiment.py` | fait (PR #7) |
+| Expérience diffusion exécutée (Colab T4) et 36 images annotées à la main ; tableau « Diffusion » et section 5 du rapport remplis | `experiments/diffusion_results.csv`, `experiments/diffusion/`, `docs/03_preuve_technique.md` | fait (PR #14 et suivante), *mesuré* |
 | Comptes API | Anthropic : mike-brady1 · Google : Joseph · OpenAI : Erminio · Mistral : Arthur | ouverts ; les 4 clés restent à réunir chez mike-brady1 |
 
 **Pas encore fait :** aucune exécution réelle (donc aucun résultat *mesuré*), expérience diffusion, relecture humaine
