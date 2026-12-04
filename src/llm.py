@@ -18,8 +18,10 @@ import time
 import uuid
 from pathlib import Path
 
-TRACE_DIR = Path(__file__).resolve().parent.parent / "experiments" / "traces"
 MOCK = os.getenv("MOCK", "0") == "1"
+# MOCK runs write under experiments/mock/ (ignored by git): plumbing numbers can never mix with real results.
+EXP_DIR = Path(__file__).resolve().parent.parent / "experiments" / ("mock" if MOCK else "")
+TRACE_DIR = EXP_DIR / "traces"
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))
 SEED = int(os.getenv("SEED", "42"))
 

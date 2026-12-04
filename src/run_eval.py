@@ -8,7 +8,8 @@ of all drafts, before any selection) is the same comparison without selection.
 
 Usage:  python src/run_eval.py            (real models, needs API keys in .env)
         MOCK=1 python src/run_eval.py     (offline plumbing test, results are NOT valid)
-Writes experiments/results.csv (one row per case x system) and experiments/outputs/<run_id>.json.
+Writes experiments/results.csv (one row per case x system) and experiments/outputs/<run_id>.json;
+MOCK=1 writes the same files under experiments/mock/, which git ignores.
 """
 import csv
 import json
@@ -25,13 +26,13 @@ except ImportError:
 
 import checks as C
 import prompts as P
-from llm import MOCK, missing_keys, run_id
+from llm import EXP_DIR, MOCK, missing_keys, run_id
 from pipeline import (ALL_MODELS, BON_N, BON_TEMPERATURE, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
                       run_baseline_bon, run_candidate)
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = json.loads((ROOT / "tests" / "cases.json").read_text(encoding="utf-8"))
-RESULTS = ROOT / "experiments" / "results.csv"
+RESULTS = EXP_DIR / "results.csv"
 FIELDS = ["run_id", "mode", "prompt_version", "case_id", "category", "system",
           "case_pass", "checks", "manual_review", "refused",
           "expected_refusal", "refusal_correct", "tool_refusal_expected", "tool_refusal_ok",
@@ -84,13 +85,19 @@ def row(case, system, out):
 
 
 def check_results_header():
-    """Stop before any model call if results.csv was written with another column layout."""
+    """Stop before any model call if results.csv has another column layout or rows from the other mode."""
     if RESULTS.exists() and RESULTS.stat().st_size > 0:
         with open(RESULTS, newline="", encoding="utf-8") as f:
-            header = next(csv.reader(f), [])
-        if header != FIELDS:
-            sys.exit(f"{RESULTS} uses an older column layout. Rename or move it, then rerun "
-                     "(no model has been called yet).")
+            reader = csv.reader(f)
+            header = next(reader, [])
+            if header != FIELDS:
+                sys.exit(f"{RESULTS} uses an older column layout. Rename or move it, then rerun "
+                         "(no model has been called yet).")
+            mode = "mock" if MOCK else "real"
+            other = {row[FIELDS.index("mode")] for row in reader if row} - {mode}
+        if other:
+            sys.exit(f"{RESULTS} already holds {', '.join(sorted(other))} rows: mock and real results must not mix. "
+                     "Move that file away, then rerun (no model has been called yet).")
 
 
 def check_api_keys():
@@ -127,9 +134,8 @@ def main():
             print(f"{case['id']} {system:12s} pass={r['case_pass']!s:5s} refused={out.get('refused')} "
                   f"status={out.get('error', 'ok')}")
 
-    exp = ROOT / "experiments"
-    (exp / "outputs").mkdir(parents=True, exist_ok=True)
-    (exp / "outputs" / f"{run_id()}.json").write_text(
+    (EXP_DIR / "outputs").mkdir(parents=True, exist_ok=True)
+    (EXP_DIR / "outputs" / f"{run_id()}.json").write_text(
         json.dumps(outputs, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     new_file = not RESULTS.exists() or RESULTS.stat().st_size == 0
     with open(RESULTS, "a", newline="", encoding="utf-8") as f:
@@ -159,7 +165,7 @@ def main():
               f"({100 * (1 - used / full):.0f}% saved)")
     manual = sorted({(r["case_id"], r["manual_review"]) for r in rows if r["manual_review"]})
     if manual:
-        print(f"Manual review needed (outputs in experiments/outputs/{run_id()}.json):")
+        print(f"Manual review needed (outputs in {(EXP_DIR / 'outputs').relative_to(ROOT)}/{run_id()}.json):")
         for case_id, note in manual:
             print(f"  {case_id}: {note}")
     if MOCK:

@@ -1,7 +1,8 @@
 # Plan de travail de l'équipe — jusqu'à l'interface finale
 
 Mis à jour le 4 décembre 2026. « Attendu » = les fichiers que chacun doit pousser et le critère « fini quand ».
-Chacun travaille sur sa propre branche et ouvre une pull request relue par son binôme ; personne ne pousse sur `main`.
+Chacun travaille sur sa propre branche et ouvre une pull request **approuvée par son binôme sur GitHub avant d'être
+fusionnée** ; personne ne pousse sur `main` ni ne fusionne sa propre PR sans cette approbation.
 
 ## 1. Ce qui est fait
 
@@ -15,6 +16,7 @@ Chacun travaille sur sa propre branche et ouvre une pull request relue par son b
 | Bandit (Thompson « top-two » + arrêt anticipé), rejeu hors ligne, tests | `src/bandit.py`, `src/bandit_eval.py`, `tests/test_bandit.py` | fait, *calculé* sur données synthétiques |
 | Comparaison équitable : baseline best-of-N, mêmes KPI pour tous les audits | `src/pipeline.py`, `src/run_eval.py` | fait |
 | Vérification des clés API, arrêt d'une exécution s'il manque une clé | `src/check_keys.py` | fait (PR #3 fusionnée) |
+| Correctifs de l'audit du 4 décembre : sorties `MOCK=1` isolées dans `experiments/mock/` (ignoré par git), champ `phototype` séparé pour chaque persona | `src/llm.py`, `src/run_eval.py`, `src/make_personas.py` | fait |
 | Présentation de 6 diapositives (projet + analyse de marché sourcée) | `docs/presentation_projet.pptx` | fait, chiffres du projet à ajouter |
 | Script de l'expérience diffusion | `src/diffusion_experiment.py` | écrit, pas exécuté, à corriger (deux variables changent à la fois) |
 | Comptes API | Anthropic : mike-brady1 · Google : Joseph · OpenAI : Erminio · Mistral : Arthur | ouverts ; les 4 clés restent à réunir chez mike-brady1 |
@@ -53,7 +55,7 @@ Trois étapes, à caler sur les dates du cours :
 **Étape 2**
 - Écrire `docs/format_ui.md` (format de l'export pour l'interface), **validé avec Joseph avant de coder**, puis
   `src/export_ui.py` → `experiments/ui/<run_id>.json` : scénarios classés, comment / qui / chiffres, scores,
-  conformité, réactions des personas, gagnant.
+  conformité, réactions des personas (avec leurs champs `phototype` et `age`, pour les regrouper), gagnant.
 - Étape de fusion (`src/merge.py`, appelée par `pipeline.py`) : fusionner les 2 meilleurs scénarios conformes,
   ré-auditer et re-tester le résultat sur les personas, le comparer au meilleur scénario seul.
 - *Fini quand* : `MOCK=1` et une vraie exécution produisent l'export ; l'effet de la fusion est *mesuré* (gagne, perd ou égal).
@@ -64,10 +66,15 @@ Trois étapes, à caler sur les dates du cours :
 ### Erminio — Visuels, biais et personas « vision »
 
 **Étape 1**
-- Corriger `src/diffusion_experiment.py` : ne changer qu'une variable à la fois (même nombre de pas, avec ou sans
-  teinte décrite dans le prompt), plusieurs seeds par phototype (I à VI), première image exclue des temps (préchauffage GPU).
+- Corriger `src/diffusion_experiment.py` (défauts relevés dans l'audit du 4 décembre) :
+  - ne changer qu'une variable à la fois : même nombre de pas, avec ou sans teinte décrite dans le prompt ;
+  - 6 phototypes séparés (I à VI) au lieu de 4 groupes, et plusieurs seeds par phototype au lieu d'un seul ;
+  - pour le prompt sans teinte, ne pas noter de teinte « cible » : annoter la teinte obtenue sur l'image ;
+  - exclure la première image des temps mesurés (préchauffage GPU) ;
+  - noter les versions de `torch`, `diffusers` et la révision du modèle, pour que l'incident soit reproductible.
 - Exécuter sur Colab ; pousser `experiments/diffusion_results.csv` annoté (`skin_tone_ok_manual`, `quality_note`) et les images `experiments/diffusion/`.
-- Remplir le tableau « Diffusion » et la section 5 du rapport (incident reproductible + hypothèse de correction).
+- Refaire le tableau « Diffusion » du rapport selon le nouveau protocole, le remplir, et rédiger la section 5
+  (incident reproductible + hypothèse de correction).
 - *Fini quand* : quelqu'un d'autre reproduit l'incident avec la commande et les seeds notées.
 
 **Étape 2**
@@ -106,7 +113,8 @@ Trois étapes, à caler sur les dates du cours :
 
 **Étape 1**
 - Relire les pull requests ouvertes de l'équipe et les fusionner avec un deuxième relecteur.
-- Maquette de l'interface sur les sorties de `MOCK=1 python src/run_eval.py` (aucune clé nécessaire) : cartes
+- Maquette de l'interface sur les sorties de `MOCK=1 python src/run_eval.py`, écrites dans `experiments/mock/`
+  (ignoré par git, aucune clé nécessaire) : cartes
   *comment* / *qui* / *chiffre*, couronne pour le gagnant. Proposition : Streamlit (Python, même dépôt).
   Pousser `ui/app.py` et une capture d'écran.
 - Rédiger les sections 6 à 8 du rapport C3 ; mettre à jour `docs/presentation_projet.pptx` avec les vrais chiffres.
@@ -133,7 +141,8 @@ Trois étapes, à caler sur les dates du cours :
 
 ## 5. Règles communes
 
-- Une branche par personne, PR relue par le binôme, jamais de push direct sur `main`.
+- Une branche par personne ; une PR n'est fusionnée qu'après l'approbation du binôme sur GitHub ; jamais de push direct sur `main`.
 - Ne jamais pousser de clé API ni le fichier `.env`.
-- Chaque chiffre porte l'étiquette *mesuré*, *calculé* ou *encore hypothétique* ; rien d'une exécution `MOCK=1`.
+- Chaque chiffre porte l'étiquette *mesuré*, *calculé* ou *encore hypothétique* ; rien d'une exécution `MOCK=1`
+  (ses sorties vont dans `experiments/mock/`, que git ignore).
 - Une victoire du candidat se prouve contre la baseline best-of-N, pas seulement contre la baseline simple.
