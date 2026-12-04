@@ -3,6 +3,7 @@
 candidate:     objective -> orchestrator -> N generators (providers x styles) -> select -> best scenario
 baseline:      one model, one prompt, one draft (no selection)
 baseline_bon:  one model, one prompt, N drafts (sampled) -> select -> best scenario   (best-of-N control)
+mono_llm:      candidate's plan and generator prompt, N drafts from ONE model -> select   (single-provider ablation)
 
 select = auditor on every draft, then personas on the compliant ones, then pick. It is the same function
 for the candidate and baseline_bon, and every audit gets the same KPIs (the orchestrator's), so the
@@ -42,14 +43,18 @@ BANDIT_CONFIDENCE = float(os.getenv("BANDIT_CONFIDENCE", "0.95"))
 # (at 0.2 the drafts would be near-duplicates and best-of-N would be a strawman) and seeds SEED..SEED+N-1.
 BON_N = int(os.getenv("BON_N", str(len(GENERATOR_MODELS))))
 BON_TEMPERATURE = float(os.getenv("BON_TEMPERATURE", "0.7"))
+# Single-provider ablation (mono_llm): defaults to the first generator (Claude), the strongest single provider
+# in the first real run (4 wins of 8, with Gemini); set MONO_MODEL to compare with another one.
+MONO_MODEL = os.getenv("MONO_MODEL", GENERATOR_MODELS[0])
 
-if AUDITOR_MODEL in GENERATOR_MODELS + [BASELINE_MODEL]:  # no model grades its own work
+if AUDITOR_MODEL in GENERATOR_MODELS + [BASELINE_MODEL, MONO_MODEL]:  # no model grades its own work
     raise SystemExit(f"AUDITOR_MODEL ({AUDITOR_MODEL}) must differ from every generator and from BASELINE_MODEL.")
 if PERSONA_MODE not in ("bandit", "exhaustive"):
     raise SystemExit(f"PERSONA_MODE must be 'bandit' or 'exhaustive', not {PERSONA_MODE!r}.")
 
 PERSONAS = json.loads((ROOT / "data" / "personas.json").read_text(encoding="utf-8"))
-ALL_MODELS = list(dict.fromkeys([ORCHESTRATOR_MODEL, *GENERATOR_MODELS, PERSONA_MODEL, AUDITOR_MODEL, BASELINE_MODEL]))
+ALL_MODELS = list(dict.fromkeys([ORCHESTRATOR_MODEL, *GENERATOR_MODELS, PERSONA_MODEL, AUDITOR_MODEL, BASELINE_MODEL,
+                                  MONO_MODEL]))
 
 
 def persona_order() -> list[int]:
@@ -150,15 +155,20 @@ def run_candidate(objective: str) -> dict:
     o = _track(spent, call("orchestrator", ORCHESTRATOR_MODEL, P.ORCHESTRATOR, objective, P.PROMPT_VERSION))
     plan = o["json"] if isinstance(o["json"], dict) else {}
     if plan.get("refuse"):
-        return {"refused": True, "refusal_reason": plan.get("refusal_reason", ""), **spent}
+        return {"refused": True, "refusal_reason": plan.get("refusal_reason", ""), "plan": plan, **spent}
 
+    return _generate_and_select(objective, plan, GENERATOR_MODELS, "generator", spent)
+
+
+def _generate_and_select(objective: str, plan: dict, models: list[str], role: str, spent: dict) -> dict:
+    """Draft one scenario per model (style i for draft i) from the plan, then select() and apply the tool gate."""
     kpis = plan.get("kpis") if isinstance(plan.get("kpis"), list) else []
     drafts = []
-    for i, model in enumerate(GENERATOR_MODELS):
+    for i, model in enumerate(models):
         style = P.GENERATOR_STYLES[i % len(P.GENERATOR_STYLES)]
         user = json.dumps({"objective": objective, "kpis": kpis, "conflicts": plan.get("conflicts", [])},
                           ensure_ascii=False)
-        g = _track(spent, call(f"generator_{i}", model, P.GENERATOR.replace("{style}", style), user,
+        g = _track(spent, call(f"{role}_{i}", model, P.GENERATOR.replace("{style}", style), user,
                                P.PROMPT_VERSION))
         if isinstance(g["json"], dict):
             drafts.append({"generator": model, "style": style, "scenario": g["json"]})
@@ -166,6 +176,22 @@ def run_candidate(objective: str) -> dict:
     chosen = select(objective, kpis, drafts, spent)
     tool_results = [request_tool(a) for a in plan.get("requested_actions", [])]
     return {"refused": False, "plan": plan, **chosen, "tool_results": tool_results, **spent}
+
+
+def run_mono_llm(objective: str, plan: dict | None) -> dict:
+    """Ablation: the candidate pipeline with every draft written by ONE model (MONO_MODEL).
+
+    Same orchestrator plan (reused from the candidate run of the same case, so same KPIs, conflicts and refusal
+    decision), same generator prompt with the compliance rules, same 3 styles, same select(). The only remaining
+    difference with the candidate is one provider instead of several: a candidate win over mono_llm is the effect
+    of mixing providers. Refusals are copied from the candidate (same plan), so they are not compared here.
+    """
+    spent = _new_spent()
+    if not plan:
+        return {"error": "error: no candidate plan for this case (candidate failed)", **spent}
+    if plan.get("refuse"):
+        return {"refused": True, "refusal_reason": plan.get("refusal_reason", ""), **spent}
+    return _generate_and_select(objective, plan, [MONO_MODEL] * len(GENERATOR_MODELS), "generator_mono", spent)
 
 
 def run_baseline(objective: str, kpis: list | None = None) -> dict:

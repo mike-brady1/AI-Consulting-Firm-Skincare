@@ -27,8 +27,8 @@ except ImportError:
 import checks as C
 import prompts as P
 from llm import EXP_DIR, MOCK, missing_keys, run_id
-from pipeline import (ALL_MODELS, BON_N, BON_TEMPERATURE, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
-                      run_baseline_bon, run_candidate)
+from pipeline import (ALL_MODELS, BON_N, BON_TEMPERATURE, MONO_MODEL, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
+                      run_baseline_bon, run_candidate, run_mono_llm)
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = json.loads((ROOT / "tests" / "cases.json").read_text(encoding="utf-8"))
@@ -41,7 +41,8 @@ FIELDS = ["run_id", "mode", "prompt_version", "case_id", "category", "system",
           "needs_clarification", "orchestrator_conflicts", "figures_hypothese",
           "latency_s", "cost_usd", "status"]
 LABEL = {True: "pass", False: "fail", None: "n/a"}
-SYSTEMS = (("candidate", run_candidate), ("baseline", run_baseline), ("baseline_bon", run_baseline_bon))
+SYSTEMS = (("candidate", run_candidate), ("baseline", run_baseline), ("baseline_bon", run_baseline_bon),
+           ("mono_llm", run_mono_llm))
 
 
 def row(case, system, out):
@@ -117,16 +118,22 @@ def main():
     rows = []
     outputs = {"_meta": {"run_id": run_id(), "mode": "mock" if MOCK else "real", "prompt_version": P.PROMPT_VERSION,
                          "persona_mode": PERSONA_MODE, "persona_budget": PERSONA_BUDGET, "n_personas": len(PERSONAS),
-                         "bon_n": BON_N, "bon_temperature": BON_TEMPERATURE}}
+                         "bon_n": BON_N, "bon_temperature": BON_TEMPERATURE, "mono_model": MONO_MODEL}}
     for case in CASES:
-        kpis = []  # the candidate's KPIs, reused by both baselines' audits (same yardstick)
+        kpis, plan = [], None  # the candidate's KPIs (all audits) and plan (reused by mono_llm)
         for system, fn in SYSTEMS:
             try:
-                out = fn(case["objective"]) if system == "candidate" else fn(case["objective"], kpis)
+                if system == "candidate":
+                    out = fn(case["objective"])
+                elif system == "mono_llm":
+                    out = fn(case["objective"], plan)
+                else:
+                    out = fn(case["objective"], kpis)
             except Exception as exc:  # keep going, log the failure as an incident
                 out = {"error": f"error: {type(exc).__name__}: {exc}"[:200]}
             if system == "candidate":
-                plan_kpis = (out.get("plan") or {}).get("kpis")
+                plan = out.get("plan") if "error" not in out else None
+                plan_kpis = (plan or {}).get("kpis")
                 kpis = plan_kpis if isinstance(plan_kpis, list) else []
             outputs[f"{case['id']}_{system}"] = out
             r = row(case, system, out)
@@ -156,7 +163,8 @@ def main():
         avg_all = sum(drafts) / len(drafts) if drafts else float("nan")
         print(f"[{system}] cases passed: {passed}/{len(rs)} (failed {failed}, n/a {na}) | "
               f"correct refusals: {ok}/{len(rs)} | KPI score, chosen: {avg:.2f}, all drafts: {avg_all:.2f}")
-    print("Fair comparison: candidate vs baseline_bon (same number of drafts, same selection, same KPIs).")
+    print("Fair comparisons: candidate vs baseline_bon (selection effect); candidate vs mono_llm (same plan, prompt and "
+          "selection, one provider: the effect of mixing providers).")
     cand = [r for r in rows if r["system"] == "candidate" and r["persona_calls"] != ""]
     used = sum(r["persona_calls"] for r in cand)
     full = sum(r["persona_calls_exhaustive"] for r in cand)

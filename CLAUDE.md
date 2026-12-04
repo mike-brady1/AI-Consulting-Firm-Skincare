@@ -40,7 +40,9 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
 
 - `src/pipeline.py` — candidate chain (orchestrator → generators → auditor → personas via bandit → best) and two baselines:
   `baseline` (one draft) and `baseline_bon` (best-of-N: same model, N drafts at `BON_TEMPERATURE`, **same `select()`**
-  as the candidate). Every audit gets the candidate orchestrator's KPIs. Compare candidate vs `baseline_bon`, not only vs `baseline`.
+  as the candidate), and `mono_llm` (candidate plan, prompt, styles and select(), all drafts from `MONO_MODEL`: the
+  single-provider ablation). Every audit gets the candidate orchestrator's KPIs. Compare candidate vs `baseline_bon`
+  (selection) and vs `mono_llm` (mixing providers), not only vs `baseline`.
   `PERSONA_MODE=bandit` (default) or `exhaustive` (every compliant scenario × every persona)
 - `src/bandit.py` — top-two Thompson sampling + early stopping, and the uniform control; no LLM
 - `src/bandit_eval.py` — offline replay on an exhaustive run: bandit vs uniform, winner found and calls saved
@@ -85,6 +87,7 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 - Every experiment must be reproducible: log model, prompt version, temperature, seed (traces already do this).
 - Decisions in the docs must follow from results, not impressions.
 - A claimed candidate win needs the best-of-N baseline (`baseline_bon`): beating a single draft can come from selection alone.
+  A claim that mixing providers helps needs `mono_llm`: the baselines' prompt lacks the rules and KPIs the generators get.
 - Skincare compliance: no therapeutic claims ("cures", "treats" a disease), no fake reviews, no fake before/after images
   (EU Regulation 1223/2009, claims criteria 655/2013).
 - Diffusion bias: test generations across Fitzpatrick skin types and document the outcome.
