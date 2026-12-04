@@ -73,7 +73,7 @@ pip install -r requirements.txt
 cp .env.example .env               # add API keys; never commit .env
 python src/check_keys.py           # every provider must show "ok" before a real run
 MOCK=1 python src/run_eval.py      # plumbing test only; writes to experiments/mock/ (git-ignored)
-python src/run_eval.py             # real run
+python src/run_eval.py             # real run; --workers N cases in parallel (default 4, 1 = sequential, same results)
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
 ```
 

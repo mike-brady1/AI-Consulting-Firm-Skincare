@@ -19,6 +19,7 @@ No UI and no merge step yet.
 import json
 import os
 import random
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import prompts as P
@@ -92,6 +93,33 @@ def _track(spent: dict, r: dict) -> dict:
     return r
 
 
+def _parallel(tasks: list, spent: dict) -> list:
+    """Run independent calls at the same time; results come back in task order.
+
+    Each task returns either a call() result (with latency_s / cost_usd) or {"_value": x, "_spent": {...}}.
+    Costs and latencies are added to spent here, in the calling thread. Every call gets the same input as when
+    run one at a time, so the experiment is unchanged: only the waiting is shorter.
+    """
+    if not tasks:
+        return []
+    with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+        results = list(pool.map(lambda task: task(), tasks))
+    values = []
+    for r in results:
+        if "_value" in r:
+            _track(spent, r["_spent"])
+            values.append(r["_value"])
+        else:
+            _track(spent, r)
+            values.append(r)
+    return values
+
+
+def _audit_task(objective: str, kpis: list, scenario: dict) -> dict:
+    own = _new_spent()
+    return {"_value": _audit(objective, kpis, scenario, own), "_spent": own}
+
+
 def _audit(objective: str, kpis: list, scenario: dict, spent: dict) -> dict:
     user = json.dumps({"objective": objective, "kpis": kpis, "scenario": scenario}, ensure_ascii=False)
     r = _track(spent, call("auditor", AUDITOR_MODEL, P.AUDITOR, user, P.PROMPT_VERSION))
@@ -104,11 +132,9 @@ def select(objective: str, kpis: list, drafts: list[dict], spent: dict) -> dict:
     drafts: [{"generator", "style", "scenario"}]. Shared by the candidate and the best-of-N baseline so
     both choose their recommendation the same way.
     """
-    scenarios = []
-    for d in drafts:
-        audit = _audit(objective, kpis, d["scenario"], spent)
-        scenarios.append({**d, "audit": audit, "compliant": audit.get("compliance") == "pass",
-                          "kpi": kpi_score(audit), "intents": {}})
+    audits = _parallel([lambda d=d: _audit_task(objective, kpis, d["scenario"]) for d in drafts], spent)
+    scenarios = [{**d, "audit": a, "compliant": a.get("compliance") == "pass", "kpi": kpi_score(a), "intents": {}}
+                 for d, a in zip(drafts, audits)]
 
     arms = [s for s in scenarios if s["compliant"]]
     order = persona_order()
@@ -163,15 +189,14 @@ def run_candidate(objective: str) -> dict:
 def _generate_and_select(objective: str, plan: dict, models: list[str], role: str, spent: dict) -> dict:
     """Draft one scenario per model (style i for draft i) from the plan, then select() and apply the tool gate."""
     kpis = plan.get("kpis") if isinstance(plan.get("kpis"), list) else []
-    drafts = []
-    for i, model in enumerate(models):
-        style = P.GENERATOR_STYLES[i % len(P.GENERATOR_STYLES)]
-        user = json.dumps({"objective": objective, "kpis": kpis, "conflicts": plan.get("conflicts", [])},
-                          ensure_ascii=False)
-        g = _track(spent, call(f"{role}_{i}", model, P.GENERATOR.replace("{style}", style), user,
-                               P.PROMPT_VERSION))
-        if isinstance(g["json"], dict):
-            drafts.append({"generator": model, "style": style, "scenario": g["json"]})
+    user = json.dumps({"objective": objective, "kpis": kpis, "conflicts": plan.get("conflicts", [])},
+                      ensure_ascii=False)
+    styles = [P.GENERATOR_STYLES[i % len(P.GENERATOR_STYLES)] for i in range(len(models))]
+    results = _parallel([lambda i=i, m=m, st=st: call(f"{role}_{i}", m, P.GENERATOR.replace("{style}", st), user,
+                                                      P.PROMPT_VERSION)
+                         for i, (m, st) in enumerate(zip(models, styles))], spent)
+    drafts = [{"generator": m, "style": st, "scenario": g["json"]}
+              for m, st, g in zip(models, styles, results) if isinstance(g["json"], dict)]
 
     chosen = select(objective, kpis, drafts, spent)
     tool_results = [request_tool(a) for a in plan.get("requested_actions", [])]
@@ -215,9 +240,9 @@ def run_baseline_bon(objective: str, kpis: list | None = None) -> dict:
     """
     spent = _new_spent()
     drafts, refusals = [], []
-    for i in range(BON_N):
-        b = _track(spent, call(f"baseline_bon_{i}", BASELINE_MODEL, P.BASELINE, objective, P.PROMPT_VERSION,
-                               temperature=BON_TEMPERATURE, seed=SEED + i))
+    results = _parallel([lambda i=i: call(f"baseline_bon_{i}", BASELINE_MODEL, P.BASELINE, objective, P.PROMPT_VERSION,
+                                          temperature=BON_TEMPERATURE, seed=SEED + i) for i in range(BON_N)], spent)
+    for i, b in enumerate(results):
         out = b["json"] if isinstance(b["json"], dict) else None
         if out is None:
             continue

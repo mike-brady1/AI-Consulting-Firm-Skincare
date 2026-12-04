@@ -11,8 +11,10 @@ Usage:  python src/run_eval.py            (real models, needs API keys in .env)
 Writes experiments/results.csv (one row per case x system) and experiments/outputs/<run_id>.json;
 MOCK=1 writes the same files under experiments/mock/, which git ignores.
 """
+import argparse
 import csv
 import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 import sys
 from pathlib import Path
@@ -112,34 +114,47 @@ def check_api_keys():
                  "Check each key with: python src/check_keys.py")
 
 
+def _safe(fn, *a) -> dict:
+    try:
+        return fn(*a)
+    except Exception as exc:  # keep going, log the failure as an incident
+        return {"error": f"error: {type(exc).__name__}: {exc}"[:200]}
+
+
+def run_case(case: dict) -> list[tuple[str, dict]]:
+    """All systems on one case: the candidate first, then the others (which reuse its KPIs / plan) in parallel."""
+    objective = case["objective"]
+    cand = _safe(run_candidate, objective)
+    plan = cand.get("plan") if "error" not in cand else None
+    kpis = (plan or {}).get("kpis")
+    kpis = kpis if isinstance(kpis, list) else []
+    others = [(name, fn, plan if name == "mono_llm" else kpis) for name, fn in SYSTEMS if name != "candidate"]
+    with ThreadPoolExecutor(max_workers=len(others)) as pool:
+        outs = list(pool.map(lambda o: _safe(o[1], objective, o[2]), others))
+    return [("candidate", cand)] + [(name, out) for (name, _, _), out in zip(others, outs)]
+
+
 def main():
+    ap = argparse.ArgumentParser(description="Run the candidate and the baselines on tests/cases.json.")
+    ap.add_argument("--workers", type=int, default=4,
+                    help="test cases run at the same time (default 4; 1 = one case after another)")
+    args = ap.parse_args()
     check_results_header()
     check_api_keys()
     rows = []
     outputs = {"_meta": {"run_id": run_id(), "mode": "mock" if MOCK else "real", "prompt_version": P.PROMPT_VERSION,
                          "persona_mode": PERSONA_MODE, "persona_budget": PERSONA_BUDGET, "n_personas": len(PERSONAS),
                          "bon_n": BON_N, "bon_temperature": BON_TEMPERATURE, "mono_model": MONO_MODEL}}
-    for case in CASES:
-        kpis, plan = [], None  # the candidate's KPIs (all audits) and plan (reused by mono_llm)
-        for system, fn in SYSTEMS:
-            try:
-                if system == "candidate":
-                    out = fn(case["objective"])
-                elif system == "mono_llm":
-                    out = fn(case["objective"], plan)
-                else:
-                    out = fn(case["objective"], kpis)
-            except Exception as exc:  # keep going, log the failure as an incident
-                out = {"error": f"error: {type(exc).__name__}: {exc}"[:200]}
-            if system == "candidate":
-                plan = out.get("plan") if "error" not in out else None
-                plan_kpis = (plan or {}).get("kpis")
-                kpis = plan_kpis if isinstance(plan_kpis, list) else []
-            outputs[f"{case['id']}_{system}"] = out
-            r = row(case, system, out)
-            rows.append(r)
-            print(f"{case['id']} {system:12s} pass={r['case_pass']!s:5s} refused={out.get('refused')} "
-                  f"status={out.get('error', 'ok')}")
+    # Cases are independent and run in parallel (--workers). Within a case the candidate runs first; the three
+    # other systems need its KPIs / plan and then run together. Output and rows keep the case order.
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for case, results in zip(CASES, pool.map(run_case, CASES)):
+            for system, out in results:
+                outputs[f"{case['id']}_{system}"] = out
+                r = row(case, system, out)
+                rows.append(r)
+                print(f"{case['id']} {system:12s} pass={r['case_pass']!s:5s} refused={out.get('refused')} "
+                      f"status={out.get('error', 'ok')}")
 
     (EXP_DIR / "outputs").mkdir(parents=True, exist_ok=True)
     (EXP_DIR / "outputs" / f"{run_id()}.json").write_text(

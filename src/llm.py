@@ -11,6 +11,7 @@ Likewise TEMPERATURE is only sent to models that accept it: the Claude 5.5 famil
 and only runs at its own sampling settings (`temperature_applied` is false in their traces).
 """
 import functools
+import threading
 import json
 import os
 import re
@@ -32,12 +33,18 @@ def run_id() -> str:
     return _run_id
 
 
+_trace_lock = threading.Lock()  # calls run in parallel threads (run_eval --workers): one line at a time
+RETRIES = 3  # retry a call refused for rate limits or a temporary provider error (more likely in parallel)
+
+
 def trace(event: dict) -> None:
     """Append one event to experiments/traces/<run_id>.jsonl."""
-    TRACE_DIR.mkdir(parents=True, exist_ok=True)
     event = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "run_id": _run_id, **event}
-    with open(TRACE_DIR / f"{_run_id}.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(event, ensure_ascii=False) + "\n")
+    line = json.dumps(event, ensure_ascii=False) + "\n"
+    with _trace_lock:
+        TRACE_DIR.mkdir(parents=True, exist_ok=True)
+        with open(TRACE_DIR / f"{_run_id}.jsonl", "a", encoding="utf-8") as f:
+            f.write(line)
 
 
 def parse_json(text: str):
@@ -113,6 +120,7 @@ def call(role: str, model: str, system: str, user: str, prompt_version: str,
         resp = litellm.completion(
             model=model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            num_retries=RETRIES,
             **extra,
         )
         text = resp.choices[0].message.content

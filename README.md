@@ -37,7 +37,8 @@ cp .env.example .env          # puis renseigner les clés API (ne jamais commite
 python src/check_keys.py      # un appel minuscule par fournisseur : ok / manquante / erreur, pour chaque clé
 
 MOCK=1 python src/run_eval.py # test de plomberie hors ligne : résultats NON valides, écrits dans experiments/mock/ (ignoré par git)
-python src/run_eval.py        # vraie exécution : candidat, baseline simple et baseline best-of-N sur tests/cases.json
+python src/run_eval.py        # vraie exécution des 4 systèmes sur tests/cases.json (4 cas en parallèle ;
+                              # --workers 1 pour un cas après l'autre : mêmes résultats, plus lent)
 
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # GPU recommandé (Colab T4)
 ```
