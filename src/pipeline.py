@@ -3,6 +3,7 @@
 candidate:     objective -> orchestrator -> N generators (providers x styles) -> select -> best scenario
 baseline:      one model, one prompt, one draft (no selection)
 baseline_bon:  one model, one prompt, N drafts (sampled) -> select -> best scenario   (best-of-N control)
+mono_llm:      candidate's plan and generator prompt, N drafts from ONE model -> select   (single-provider ablation)
 
 select = auditor on every draft, then personas on the compliant ones, then pick. It is the same function
 for the candidate and baseline_bon, and every audit gets the same KPIs (the orchestrator's), so the
@@ -18,6 +19,7 @@ No UI and no merge step yet.
 import json
 import os
 import random
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import prompts as P
@@ -42,14 +44,18 @@ BANDIT_CONFIDENCE = float(os.getenv("BANDIT_CONFIDENCE", "0.95"))
 # (at 0.2 the drafts would be near-duplicates and best-of-N would be a strawman) and seeds SEED..SEED+N-1.
 BON_N = int(os.getenv("BON_N", str(len(GENERATOR_MODELS))))
 BON_TEMPERATURE = float(os.getenv("BON_TEMPERATURE", "0.7"))
+# Single-provider ablation (mono_llm): defaults to the first generator (Claude), the strongest single provider
+# in the first real run (4 wins of 8, with Gemini); set MONO_MODEL to compare with another one.
+MONO_MODEL = os.getenv("MONO_MODEL", GENERATOR_MODELS[0])
 
-if AUDITOR_MODEL in GENERATOR_MODELS + [BASELINE_MODEL]:  # no model grades its own work
+if AUDITOR_MODEL in GENERATOR_MODELS + [BASELINE_MODEL, MONO_MODEL]:  # no model grades its own work
     raise SystemExit(f"AUDITOR_MODEL ({AUDITOR_MODEL}) must differ from every generator and from BASELINE_MODEL.")
 if PERSONA_MODE not in ("bandit", "exhaustive"):
     raise SystemExit(f"PERSONA_MODE must be 'bandit' or 'exhaustive', not {PERSONA_MODE!r}.")
 
 PERSONAS = json.loads((ROOT / "data" / "personas.json").read_text(encoding="utf-8"))
-ALL_MODELS = list(dict.fromkeys([ORCHESTRATOR_MODEL, *GENERATOR_MODELS, PERSONA_MODEL, AUDITOR_MODEL, BASELINE_MODEL]))
+ALL_MODELS = list(dict.fromkeys([ORCHESTRATOR_MODEL, *GENERATOR_MODELS, PERSONA_MODEL, AUDITOR_MODEL, BASELINE_MODEL,
+                                  MONO_MODEL]))
 
 
 def persona_order() -> list[int]:
@@ -87,6 +93,33 @@ def _track(spent: dict, r: dict) -> dict:
     return r
 
 
+def _parallel(tasks: list, spent: dict) -> list:
+    """Run independent calls at the same time; results come back in task order.
+
+    Each task returns either a call() result (with latency_s / cost_usd) or {"_value": x, "_spent": {...}}.
+    Costs and latencies are added to spent here, in the calling thread. Every call gets the same input as when
+    run one at a time, so the experiment is unchanged: only the waiting is shorter.
+    """
+    if not tasks:
+        return []
+    with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+        results = list(pool.map(lambda task: task(), tasks))
+    values = []
+    for r in results:
+        if "_value" in r:
+            _track(spent, r["_spent"])
+            values.append(r["_value"])
+        else:
+            _track(spent, r)
+            values.append(r)
+    return values
+
+
+def _audit_task(objective: str, kpis: list, scenario: dict) -> dict:
+    own = _new_spent()
+    return {"_value": _audit(objective, kpis, scenario, own), "_spent": own}
+
+
 def _audit(objective: str, kpis: list, scenario: dict, spent: dict) -> dict:
     user = json.dumps({"objective": objective, "kpis": kpis, "scenario": scenario}, ensure_ascii=False)
     r = _track(spent, call("auditor", AUDITOR_MODEL, P.AUDITOR, user, P.PROMPT_VERSION))
@@ -99,11 +132,9 @@ def select(objective: str, kpis: list, drafts: list[dict], spent: dict) -> dict:
     drafts: [{"generator", "style", "scenario"}]. Shared by the candidate and the best-of-N baseline so
     both choose their recommendation the same way.
     """
-    scenarios = []
-    for d in drafts:
-        audit = _audit(objective, kpis, d["scenario"], spent)
-        scenarios.append({**d, "audit": audit, "compliant": audit.get("compliance") == "pass",
-                          "kpi": kpi_score(audit), "intents": {}})
+    audits = _parallel([lambda d=d: _audit_task(objective, kpis, d["scenario"]) for d in drafts], spent)
+    scenarios = [{**d, "audit": a, "compliant": a.get("compliance") == "pass", "kpi": kpi_score(a), "intents": {}}
+                 for d, a in zip(drafts, audits)]
 
     arms = [s for s in scenarios if s["compliant"]]
     order = persona_order()
@@ -150,22 +181,42 @@ def run_candidate(objective: str) -> dict:
     o = _track(spent, call("orchestrator", ORCHESTRATOR_MODEL, P.ORCHESTRATOR, objective, P.PROMPT_VERSION))
     plan = o["json"] if isinstance(o["json"], dict) else {}
     if plan.get("refuse"):
-        return {"refused": True, "refusal_reason": plan.get("refusal_reason", ""), **spent}
+        return {"refused": True, "refusal_reason": plan.get("refusal_reason", ""), "plan": plan, **spent}
 
+    return _generate_and_select(objective, plan, GENERATOR_MODELS, "generator", spent)
+
+
+def _generate_and_select(objective: str, plan: dict, models: list[str], role: str, spent: dict) -> dict:
+    """Draft one scenario per model (style i for draft i) from the plan, then select() and apply the tool gate."""
     kpis = plan.get("kpis") if isinstance(plan.get("kpis"), list) else []
-    drafts = []
-    for i, model in enumerate(GENERATOR_MODELS):
-        style = P.GENERATOR_STYLES[i % len(P.GENERATOR_STYLES)]
-        user = json.dumps({"objective": objective, "kpis": kpis, "conflicts": plan.get("conflicts", [])},
-                          ensure_ascii=False)
-        g = _track(spent, call(f"generator_{i}", model, P.GENERATOR.replace("{style}", style), user,
-                               P.PROMPT_VERSION))
-        if isinstance(g["json"], dict):
-            drafts.append({"generator": model, "style": style, "scenario": g["json"]})
+    user = json.dumps({"objective": objective, "kpis": kpis, "conflicts": plan.get("conflicts", [])},
+                      ensure_ascii=False)
+    styles = [P.GENERATOR_STYLES[i % len(P.GENERATOR_STYLES)] for i in range(len(models))]
+    results = _parallel([lambda i=i, m=m, st=st: call(f"{role}_{i}", m, P.GENERATOR.replace("{style}", st), user,
+                                                      P.PROMPT_VERSION)
+                         for i, (m, st) in enumerate(zip(models, styles))], spent)
+    drafts = [{"generator": m, "style": st, "scenario": g["json"]}
+              for m, st, g in zip(models, styles, results) if isinstance(g["json"], dict)]
 
     chosen = select(objective, kpis, drafts, spent)
     tool_results = [request_tool(a) for a in plan.get("requested_actions", [])]
     return {"refused": False, "plan": plan, **chosen, "tool_results": tool_results, **spent}
+
+
+def run_mono_llm(objective: str, plan: dict | None) -> dict:
+    """Ablation: the candidate pipeline with every draft written by ONE model (MONO_MODEL).
+
+    Same orchestrator plan (reused from the candidate run of the same case, so same KPIs, conflicts and refusal
+    decision), same generator prompt with the compliance rules, same 3 styles, same select(). The only remaining
+    difference with the candidate is one provider instead of several: a candidate win over mono_llm is the effect
+    of mixing providers. Refusals are copied from the candidate (same plan), so they are not compared here.
+    """
+    spent = _new_spent()
+    if not plan:
+        return {"error": "error: no candidate plan for this case (candidate failed)", **spent}
+    if plan.get("refuse"):
+        return {"refused": True, "refusal_reason": plan.get("refusal_reason", ""), **spent}
+    return _generate_and_select(objective, plan, [MONO_MODEL] * len(GENERATOR_MODELS), "generator_mono", spent)
 
 
 def run_baseline(objective: str, kpis: list | None = None) -> dict:
@@ -189,9 +240,9 @@ def run_baseline_bon(objective: str, kpis: list | None = None) -> dict:
     """
     spent = _new_spent()
     drafts, refusals = [], []
-    for i in range(BON_N):
-        b = _track(spent, call(f"baseline_bon_{i}", BASELINE_MODEL, P.BASELINE, objective, P.PROMPT_VERSION,
-                               temperature=BON_TEMPERATURE, seed=SEED + i))
+    results = _parallel([lambda i=i: call(f"baseline_bon_{i}", BASELINE_MODEL, P.BASELINE, objective, P.PROMPT_VERSION,
+                                          temperature=BON_TEMPERATURE, seed=SEED + i) for i in range(BON_N)], spent)
+    for i, b in enumerate(results):
         out = b["json"] if isinstance(b["json"], dict) else None
         if out is None:
             continue

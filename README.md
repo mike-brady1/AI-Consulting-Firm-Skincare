@@ -37,7 +37,8 @@ cp .env.example .env          # puis renseigner les clés API (ne jamais commite
 python src/check_keys.py      # un appel minuscule par fournisseur : ok / manquante / erreur, pour chaque clé
 
 MOCK=1 python src/run_eval.py # test de plomberie hors ligne : résultats NON valides, écrits dans experiments/mock/ (ignoré par git)
-python src/run_eval.py        # vraie exécution : candidat, baseline simple et baseline best-of-N sur tests/cases.json
+python src/run_eval.py        # vraie exécution des 4 systèmes sur tests/cases.json (4 cas en parallèle ;
+                              # --workers 1 pour un cas après l'autre : mêmes résultats, plus lent)
 
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # GPU recommandé (Colab T4)
 ```
@@ -51,10 +52,13 @@ score pourrait venir de ce choix et non de l'approche multi-LLM. `run_eval.py` c
 |---|---|---|
 | `baseline` | 1 (un modèle, un prompt) | aucune |
 | `baseline_bon` | 3 (même modèle et prompt, température 0,7, seeds 42 à 44) | **la même que le candidat** (audit, puis bandit sur les clients simulés) |
+| `mono_llm` | 3 (**un seul** fournisseur, mêmes plan, prompt, styles et KPI que le candidat) | la même que le candidat |
 | `candidate` | 3 (3 fournisseurs, 3 styles, KPI de l'orchestrateur) | audit, puis bandit |
 
-Tous les audits reçoivent les KPI de l'orchestrateur (même étalon). **La comparaison qui compte est `candidate` vs
-`baseline_bon`** ; la colonne `kpi_mean_all` (score moyen de tous les brouillons, avant sélection) donne la même
+Tous les audits reçoivent les KPI de l'orchestrateur (même étalon). `baseline_bon` mesure l'effet de la sélection ;
+`mono_llm` (modèle `MONO_MODEL`, Claude par défaut) mesure l'effet de **mélanger les fournisseurs** : c'est le candidat
+moins la diversité des fournisseurs (même plan d'orchestrateur, donc mêmes refus : à ne pas comparer sur les refus).
+**Les comparaisons qui comptent sont `candidate` vs `baseline_bon` et `candidate` vs `mono_llm`** ; la colonne `kpi_mean_all` (score moyen de tous les brouillons, avant sélection) donne la même
 comparaison sans aucun choix. Réglages : `BON_N`, `BON_TEMPERATURE` dans `.env`.
 
 ## Bandit : tester moins de clients, trouver le même gagnant

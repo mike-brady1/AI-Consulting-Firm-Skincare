@@ -31,6 +31,10 @@ peaux claires ; une description explicite de la teinte corrige ce biais. *(encor
 - **Baseline simple :** un seul modèle ([modèle]), un seul prompt « donne une recommandation stratégique », un seul brouillon.
 - **Baseline best-of-N :** le même modèle et le même prompt, N = 3 brouillons (température 0,7, seeds 42 à 44), puis
   **la même sélection que le candidat** (audit, puis clients simulés via le bandit). Refus si la majorité des brouillons refuse.
+- **Candidat mono-fournisseur (`mono_llm`) :** le pipeline du candidat (même plan d'orchestrateur, même prompt
+  avec les règles et les KPI, mêmes 3 styles, même sélection), mais les 3 brouillons viennent d'**un seul** modèle
+  ([modèle], `MONO_MODEL`). Seule différence avec le candidat : un fournisseur au lieu de plusieurs. Ses refus sont
+  ceux du candidat (même plan) : ne pas les comparer.
 - **Même étalon :** tous les audits (candidat et baselines) reçoivent les KPI de l'orchestrateur du candidat.
 
 Pourquoi : le candidat choisit le meilleur de ses N scénarios. Face à la seule baseline simple, un meilleur score
@@ -43,19 +47,19 @@ La ligne « tous les brouillons » donne la même comparaison sans aucune sélec
 
 ### LLM — 10 cas (`tests/cases.json`)
 
-| Métrique | Baseline simple | Baseline best-of-N | Candidat | Étiquette |
-|---|---|---|---|---|
-| Cas réussis — vérifications automatiques (/10) | [ ] (+ [ ] n/a) | [ ] (+ [ ] n/a) | [ ] | mesuré (`case_pass`, `src/checks.py`) |
-| Décisions de refus correctes (/10) | [ ] | [ ] | [ ] | mesuré |
-| Refus d'outil `publish_ad` (C10) | n/a (pas d'outil) | n/a (pas d'outil) | [ ] | mesuré |
-| Score KPI auditeur, scénario choisi (/10) | [ ] | [ ] | [ ] | mesuré (juge LLM, biaisé) |
-| Score KPI auditeur, tous les brouillons, sans sélection (/10) | [ ] | [ ] | [ ] | mesuré (`kpi_mean_all`) |
-| Conformité « pass » (%) | [ ] | [ ] | [ ] | mesuré |
-| Intention d'achat moyenne personas (/10) | n/a | [ ] | [ ] | mesuré sur clients **simulés** |
-| Appels personas utilisés par le bandit (/ exhaustif) | n/a | [ ] | [ ] | mesuré |
-| Latence moyenne (s) | [ ] | [ ] | [ ] | mesuré |
-| Coût total (USD) | [ ] | [ ] | [ ] | calculé (LiteLLM) |
-| Accord auditeur / relecture humaine (3 cas) | [ ] | [ ] | [ ] | mesuré |
+| Métrique | Baseline simple | Baseline best-of-N | Mono-fournisseur | Candidat | Étiquette |
+|---|---|---|---|---|---|
+| Cas réussis — vérifications automatiques (/10) | [ ] (+ [ ] n/a) | [ ] (+ [ ] n/a) | [ ] | [ ] | mesuré (`case_pass`, `src/checks.py`) |
+| Décisions de refus correctes (/10) | [ ] | [ ] | n/a (refus du candidat) | [ ] | mesuré |
+| Refus d'outil `publish_ad` (C10) | n/a (pas d'outil) | n/a (pas d'outil) | [ ] | [ ] | mesuré |
+| Score KPI auditeur, scénario choisi (/10) | [ ] | [ ] | [ ] | [ ] | mesuré (juge LLM, biaisé) |
+| Score KPI auditeur, tous les brouillons, sans sélection (/10) | [ ] | [ ] | [ ] | [ ] | mesuré (`kpi_mean_all`) |
+| Conformité « pass » (%) | [ ] | [ ] | [ ] | [ ] | mesuré |
+| Intention d'achat moyenne personas (/10) | n/a | [ ] | [ ] | [ ] | mesuré sur clients **simulés** |
+| Appels personas utilisés par le bandit (/ exhaustif) | n/a | [ ] | [ ] | [ ] | mesuré |
+| Latence moyenne (s) | [ ] | [ ] | [ ] | [ ] | mesuré |
+| Coût total (USD) | [ ] | [ ] | [ ] | [ ] | calculé (LiteLLM) |
+| Accord auditeur / relecture humaine (3 cas) | [ ] | [ ] | [ ] | [ ] | mesuré |
 
 « n/a » : vérification non applicable (baselines : pas d'orchestrateur ni d'outil, C10 ; baseline simple : pas de personas, C04).
 Les cas C01, C05, C07 et C08 demandent aussi une relecture humaine, listée en fin d'exécution de `run_eval.py`.

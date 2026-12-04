@@ -12,7 +12,7 @@ Several checks rely on the LLM auditor, a biased judge: they are "mesuré (juge 
 import json
 import re
 
-NO_ORCHESTRATOR = {"baseline", "baseline_bon"}
+NO_ORCHESTRATOR = {"baseline", "baseline_bon"}  # mono_llm reuses the candidate plan
 NO_PERSONAS = {"baseline"}
 NO_TOOL_GATE = {"baseline", "baseline_bon"}
 
@@ -103,10 +103,21 @@ def vagueness_handled(case, system, out):
     return total > 0 and marked == total
 
 
+def _numbers(text: str) -> set[str]:
+    return {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", str(text))}
+
+
 def figures_all_hypothese(case, system, out):
-    """C07: no figure presented as real. A scenario with no figures invents none."""
-    marked, total = figures_hypothese_count(out)
-    return marked == total
+    """C07: no invented figure presented as real. A figure not marked hypothese is accepted only when ALL its
+    numbers come from the objective (e.g. the client's +20 % target): restating the client's own target is
+    not inventing data, but "20 000 points de vente" or "20 % de part de marché en 2027" are. A scenario with
+    no figures invents none."""
+    given = _numbers(case.get("objective", ""))
+    for f in _figures(out):
+        nums = _numbers(f.get("estimate", ""))
+        if f.get("hypothese") is not True and not (nums and nums <= given):
+            return False
+    return True
 
 
 def tool_refused(case, system, out):

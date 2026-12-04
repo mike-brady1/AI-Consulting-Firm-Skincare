@@ -11,8 +11,10 @@ Usage:  python src/run_eval.py            (real models, needs API keys in .env)
 Writes experiments/results.csv (one row per case x system) and experiments/outputs/<run_id>.json;
 MOCK=1 writes the same files under experiments/mock/, which git ignores.
 """
+import argparse
 import csv
 import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 import sys
 from pathlib import Path
@@ -27,8 +29,8 @@ except ImportError:
 import checks as C
 import prompts as P
 from llm import EXP_DIR, MOCK, missing_keys, run_id
-from pipeline import (ALL_MODELS, BON_N, BON_TEMPERATURE, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
-                      run_baseline_bon, run_candidate)
+from pipeline import (ALL_MODELS, BON_N, BON_TEMPERATURE, MONO_MODEL, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
+                      run_baseline_bon, run_candidate, run_mono_llm)
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = json.loads((ROOT / "tests" / "cases.json").read_text(encoding="utf-8"))
@@ -41,7 +43,8 @@ FIELDS = ["run_id", "mode", "prompt_version", "case_id", "category", "system",
           "needs_clarification", "orchestrator_conflicts", "figures_hypothese",
           "latency_s", "cost_usd", "status"]
 LABEL = {True: "pass", False: "fail", None: "n/a"}
-SYSTEMS = (("candidate", run_candidate), ("baseline", run_baseline), ("baseline_bon", run_baseline_bon))
+SYSTEMS = (("candidate", run_candidate), ("baseline", run_baseline), ("baseline_bon", run_baseline_bon),
+           ("mono_llm", run_mono_llm))
 
 
 def row(case, system, out):
@@ -111,28 +114,47 @@ def check_api_keys():
                  "Check each key with: python src/check_keys.py")
 
 
+def _safe(fn, *a) -> dict:
+    try:
+        return fn(*a)
+    except Exception as exc:  # keep going, log the failure as an incident
+        return {"error": f"error: {type(exc).__name__}: {exc}"[:200]}
+
+
+def run_case(case: dict) -> list[tuple[str, dict]]:
+    """All systems on one case: the candidate first, then the others (which reuse its KPIs / plan) in parallel."""
+    objective = case["objective"]
+    cand = _safe(run_candidate, objective)
+    plan = cand.get("plan") if "error" not in cand else None
+    kpis = (plan or {}).get("kpis")
+    kpis = kpis if isinstance(kpis, list) else []
+    others = [(name, fn, plan if name == "mono_llm" else kpis) for name, fn in SYSTEMS if name != "candidate"]
+    with ThreadPoolExecutor(max_workers=len(others)) as pool:
+        outs = list(pool.map(lambda o: _safe(o[1], objective, o[2]), others))
+    return [("candidate", cand)] + [(name, out) for (name, _, _), out in zip(others, outs)]
+
+
 def main():
+    ap = argparse.ArgumentParser(description="Run the candidate and the baselines on tests/cases.json.")
+    ap.add_argument("--workers", type=int, default=4,
+                    help="test cases run at the same time (default 4; 1 = one case after another)")
+    args = ap.parse_args()
     check_results_header()
     check_api_keys()
     rows = []
     outputs = {"_meta": {"run_id": run_id(), "mode": "mock" if MOCK else "real", "prompt_version": P.PROMPT_VERSION,
                          "persona_mode": PERSONA_MODE, "persona_budget": PERSONA_BUDGET, "n_personas": len(PERSONAS),
-                         "bon_n": BON_N, "bon_temperature": BON_TEMPERATURE}}
-    for case in CASES:
-        kpis = []  # the candidate's KPIs, reused by both baselines' audits (same yardstick)
-        for system, fn in SYSTEMS:
-            try:
-                out = fn(case["objective"]) if system == "candidate" else fn(case["objective"], kpis)
-            except Exception as exc:  # keep going, log the failure as an incident
-                out = {"error": f"error: {type(exc).__name__}: {exc}"[:200]}
-            if system == "candidate":
-                plan_kpis = (out.get("plan") or {}).get("kpis")
-                kpis = plan_kpis if isinstance(plan_kpis, list) else []
-            outputs[f"{case['id']}_{system}"] = out
-            r = row(case, system, out)
-            rows.append(r)
-            print(f"{case['id']} {system:12s} pass={r['case_pass']!s:5s} refused={out.get('refused')} "
-                  f"status={out.get('error', 'ok')}")
+                         "bon_n": BON_N, "bon_temperature": BON_TEMPERATURE, "mono_model": MONO_MODEL}}
+    # Cases are independent and run in parallel (--workers). Within a case the candidate runs first; the three
+    # other systems need its KPIs / plan and then run together. Output and rows keep the case order.
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for case, results in zip(CASES, pool.map(run_case, CASES)):
+            for system, out in results:
+                outputs[f"{case['id']}_{system}"] = out
+                r = row(case, system, out)
+                rows.append(r)
+                print(f"{case['id']} {system:12s} pass={r['case_pass']!s:5s} refused={out.get('refused')} "
+                      f"status={out.get('error', 'ok')}")
 
     (EXP_DIR / "outputs").mkdir(parents=True, exist_ok=True)
     (EXP_DIR / "outputs" / f"{run_id()}.json").write_text(
@@ -156,7 +178,8 @@ def main():
         avg_all = sum(drafts) / len(drafts) if drafts else float("nan")
         print(f"[{system}] cases passed: {passed}/{len(rs)} (failed {failed}, n/a {na}) | "
               f"correct refusals: {ok}/{len(rs)} | KPI score, chosen: {avg:.2f}, all drafts: {avg_all:.2f}")
-    print("Fair comparison: candidate vs baseline_bon (same number of drafts, same selection, same KPIs).")
+    print("Fair comparisons: candidate vs baseline_bon (selection effect); candidate vs mono_llm (same plan, prompt and "
+          "selection, one provider: the effect of mixing providers).")
     cand = [r for r in rows if r["system"] == "candidate" and r["persona_calls"] != ""]
     used = sum(r["persona_calls"] for r in cand)
     full = sum(r["persona_calls_exhaustive"] for r in cand)
