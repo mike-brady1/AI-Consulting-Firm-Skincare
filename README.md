@@ -125,6 +125,7 @@ Les alias `...-latest` évoluent : la version réellement utilisée est notée d
 ## Répartition du travail
 
 Plan complet — ce qui est fait, et ce que chacun doit pousser jusqu'à l'interface finale : [`docs/plan_equipe.md`](docs/plan_equipe.md).
+Version PDF à imprimer ou partager : [`docs/plan_equipe.pdf`](docs/plan_equipe.pdf) (générée à partir du fichier Markdown : à régénérer si le plan change).
 Chacun prend la partie de la chaîne que son fournisseur alimente ; chaque pull request est relue par le binôme.
 
 | Personne | Rôle | Binôme |
