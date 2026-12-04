@@ -11,12 +11,13 @@ Destinataires : Erminio (visuels), Joseph (interface), mike-brady1 (exports et f
 - **Cosmétiques** : règlement (CE) 1223/2009 (art. 20, allégations) et règlement (UE) 655/2013 (critères des allégations).
 - **Pratiques commerciales** : directive 2005/29/CE (faux avis, allégations trompeuses).
 - Le projet est un prototype d'école, pas un produit mis sur le marché : ces règles sont appliquées comme si c'en était un.
+- Source de la date du 2 décembre 2026 : Digital Omnibus sur l'IA, publié au Journal officiel de l'UE le 24 juillet 2026 (synthèses : Cuatrecasas, « Digital Omnibus on AI has been published », 24/07/2026 ; Goodwin, « EU AI Act Transparency Obligations Are Now in Force », août 2026). Pour ce prototype d'école, la date ne change rien en pratique.
 
 ## 2. Règles d'étiquetage (à appliquer partout)
 
 | # | Contenu | Règle | Qui l'applique |
 |---|---|---|---|
-| R1 | Visuel généré (diffusion) | Mention visible **« Image générée par IA »** sur l'image ou juste en dessous ; nom de fichier et métadonnées conservés (`experiments/visuals/<run_id>/`) | Erminio, Joseph |
+| R1 | Visuel généré (diffusion) | Mention visible **« Image générée par IA »** sur l'image ou juste en dessous **et** marquage lisible par machine (art. 50, § 2) : écrire `AI-generated`, le modèle et le seed dans les métadonnées de chaque PNG (quelques lignes dans le script de génération) ; fichiers conservés dans `experiments/visuals/<run_id>/` | Erminio, Joseph |
 | R2 | Visuel de peau | Jamais de visuel « avant / après », jamais présenté comme un vrai résultat ou une vraie cliente | Erminio |
 | R3 | Texte d'un scénario | Mention **« Recommandation générée par IA — à valider par un humain avant toute utilisation »** | Joseph |
 | R4 | Réaction d'un persona | Mention **« Client simulé — ce n'est pas un vrai client »** ; l'intention d'achat est affichée comme « simulée » | Joseph |
