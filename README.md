@@ -94,8 +94,8 @@ Quatre fournisseurs, un compte (et une clé) par fournisseur : les crédits s'ac
 
 1. Chacun vérifie d'abord sa propre clé : mettre uniquement sa clé dans `.env`, lancer `python src/check_keys.py`,
    et obtenir « ok » sur sa ligne (les trois autres s'affichent « missing », c'est normal).
-2. mike-brady1, qui lance les exécutions, réunit ensuite les quatre clés. Le plus sûr : chaque détenteur
-   l'invite comme membre de son organisation ou projet sur la plateforme du fournisseur, et elle crée sa propre clé.
+2. mike-brady1, qui lance les exécutions, réunit ensuite les quatre clés. Le plus sûr : chaque détenteur invite
+   mike-brady1 dans son organisation ou projet sur la plateforme du fournisseur, et mike-brady1 y crée sa propre clé.
    Sinon, transmettre la clé par un gestionnaire de mots de passe, **jamais** par chat, e-mail, capture d'écran ou
    dans le dépôt. Fixer une limite de dépenses sur chaque compte quand la plateforme le permet.
 3. `python src/check_keys.py` doit afficher « ok » sur les quatre lignes avant `python src/run_eval.py`.
