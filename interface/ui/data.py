@@ -15,12 +15,15 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+# interface/ui/data.py -> parents[2] is the repository root (experiments/, tests/, data/ live there).
+ROOT = Path(__file__).resolve().parents[2]
 OUTPUTS = ROOT / "experiments" / "outputs"
+MOCK_OUTPUTS = ROOT / "experiments" / "mock" / "outputs"  # MOCK=1 runs (git-ignored, never results)
 DEMO = Path(__file__).resolve().parent / "demo_run.json"
 
 SYSTEMS = {
     "candidate": "Notre chaîne multi-LLM",
+    "mono_llm": "Même chaîne, un seul fournisseur",
     "baseline_bon": "Référence best-of-N",
     "baseline": "Référence simple",
 }
@@ -29,7 +32,8 @@ SYSTEMS = {
 def list_runs() -> dict:
     """{libellé affiché: chemin}, exécutions les plus récentes d'abord, démo en dernier."""
     runs = {}
-    for path in sorted(OUTPUTS.glob("*.json"), reverse=True):
+    paths = [*OUTPUTS.glob("*.json"), *MOCK_OUTPUTS.glob("*.json")]
+    for path in sorted(paths, key=lambda q: q.name, reverse=True):
         try:
             mode = json.loads(path.read_text(encoding="utf-8")).get("_meta", {}).get("mode", "?")
         except (OSError, json.JSONDecodeError):
@@ -53,10 +57,11 @@ def load_personas() -> dict:
     out = {}
     for p in json.loads(path.read_text(encoding="utf-8")):
         m = re.search(r"phototype\s+([IVX]+)", p.get("skin", ""))
+        phototype = p.get("phototype") or (m.group(1) if m else "?")
         age = p.get("age", 0)
         band = "18-25 ans" if age <= 25 else "26-35 ans" if age <= 35 else "36-50 ans" if age <= 50 else "51 ans et +"
         out[p["id"]] = {"label": p.get("label", p["id"]), "age": age,
-                        "phototype": m.group(1) if m else "?", "age_band": band}
+                        "phototype": phototype, "age_band": band}
     return out
 
 

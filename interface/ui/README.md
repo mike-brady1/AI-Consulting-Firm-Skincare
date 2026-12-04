@@ -1,12 +1,19 @@
 # Interface « Mini Netflix »
 
 ```bash
-pip install -r requirements.txt
+# depuis la racine du dépôt
 MOCK=1 python src/run_eval.py   # optionnel : une exécution MOCK à afficher (aucune clé nécessaire)
-streamlit run ui/app.py         # depuis la racine du dépôt
+
+cd interface                    # le dossier de l'interface : .streamlit/config.toml (thème) n'est lu que d'ici
+pip install -r requirements.txt
+streamlit run ui/app.py
 ```
 
-Dans la barre latérale, choisir l'exécution : les fichiers de `experiments/outputs/`, ou **Démo maquette**
+L'interface lit les fichiers du dépôt à sa racine (`experiments/`, `tests/cases.json`, `data/personas.json`),
+quel que soit le dossier d'où elle est lancée.
+
+Dans la barre latérale, choisir l'exécution : les vraies exécutions de `experiments/outputs/`, les exécutions
+`MOCK=1` de `experiments/mock/outputs/` (ignoré par git), ou **Démo maquette**
 (`ui/demo_run.json`, contenus fictifs écrits pour montrer l'interface — ne jamais en citer les chiffres).
 
 ## Où modifier quoi
