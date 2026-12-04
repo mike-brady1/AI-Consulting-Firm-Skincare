@@ -58,7 +58,7 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
   A new test case needs an entry in `CASE_CHECKS`; without one only the refusal decision is checked
 - `src/diffusion_experiment.py` — 4 visuals × (baseline 1 step vs candidate 4 steps), fixed seeds, Fitzpatrick skin-tone check
 - `tests/cases.json` — 10 frozen test cases (normal, limit, error, refusal, refused tool action). **Don't edit frozen cases**; add new ones with new ids
-- `data/personas.json` — 30 synthetic personas (encore hypothétique)
+- `data/personas.json` — 30 synthetic personas (encore hypothétique), each with a separate `phototype` field (I–VI)
 - `docs/03_preuve_technique.md` — C3 report template (French)
 - `docs/plan_equipe.md` — team plan (French): what is done, who pushes what until the final UI. Owners: mike-brady1
   (evaluation + LLM chain), Erminio (visuals, bias, vision personas), Arthur (quality, compliance, data),
@@ -69,7 +69,7 @@ Commands:
 pip install -r requirements.txt
 cp .env.example .env               # add API keys; never commit .env
 python src/check_keys.py           # every provider must show "ok" before a real run
-MOCK=1 python src/run_eval.py      # plumbing test only
+MOCK=1 python src/run_eval.py      # plumbing test only; writes to experiments/mock/ (git-ignored)
 python src/run_eval.py             # real run
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
 ```
@@ -77,7 +77,8 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 ## Rules (from the course brief and team decisions)
 
 - **Never commit secrets, unauthorised documents or raw client data.** Personas and client data are synthetic.
-- **Label every reported result** as *mesuré*, *calculé* or *encore hypothétique*. Mock-mode numbers are never results.
+- **Label every reported result** as *mesuré*, *calculé* or *encore hypothétique*. Mock-mode numbers are never results: MOCK=1 writes under `experiments/mock/` (git-ignored) and a real run refuses a
+  `results.csv` that holds mock rows.
 - Simulated persona reactions are simulations, not market evidence — say so wherever they are reported.
 - The LLM auditor is a biased judge: keep a human check on a few outputs and report the agreement.
 - Every experiment must be reproducible: log model, prompt version, temperature, seed (traces already do this).

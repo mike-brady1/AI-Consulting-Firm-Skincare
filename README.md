@@ -36,7 +36,7 @@ pip install -r requirements.txt
 cp .env.example .env          # puis renseigner les clés API (ne jamais commiter .env)
 python src/check_keys.py      # un appel minuscule par fournisseur : ok / manquante / erreur, pour chaque clé
 
-MOCK=1 python src/run_eval.py # test de plomberie hors ligne : résultats NON valides
+MOCK=1 python src/run_eval.py # test de plomberie hors ligne : résultats NON valides, écrits dans experiments/mock/ (ignoré par git)
 python src/run_eval.py        # vraie exécution : candidat, baseline simple et baseline best-of-N sur tests/cases.json
 
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # GPU recommandé (Colab T4)

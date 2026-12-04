@@ -106,7 +106,8 @@ def main():
 
     if not results:
         sys.exit("No case had 2 or more compliant scenarios with complete reactions: nothing to compare.")
-    path = ROOT / "experiments" / f"bandit_{meta.get('run_id', 'run')}.csv"
+    folder = ROOT / "experiments" / ("mock" if meta.get("mode") == "mock" else "")
+    path = folder / f"bandit_{meta.get('run_id', 'run')}.csv"
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(results[0]))
         w.writeheader()
