@@ -49,6 +49,7 @@ if PERSONA_MODE not in ("bandit", "exhaustive"):
     raise SystemExit(f"PERSONA_MODE must be 'bandit' or 'exhaustive', not {PERSONA_MODE!r}.")
 
 PERSONAS = json.loads((ROOT / "data" / "personas.json").read_text(encoding="utf-8"))
+ALL_MODELS = list(dict.fromkeys([ORCHESTRATOR_MODEL, *GENERATOR_MODELS, PERSONA_MODEL, AUDITOR_MODEL, BASELINE_MODEL]))
 
 
 def persona_order() -> list[int]:

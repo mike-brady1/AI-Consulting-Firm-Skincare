@@ -25,8 +25,8 @@ except ImportError:
 
 import checks as C
 import prompts as P
-from llm import MOCK, run_id
-from pipeline import (BON_N, BON_TEMPERATURE, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
+from llm import MOCK, missing_keys, run_id
+from pipeline import (ALL_MODELS, BON_N, BON_TEMPERATURE, PERSONA_BUDGET, PERSONA_MODE, PERSONAS, kpi_score, run_baseline,
                       run_baseline_bon, run_candidate)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,8 +93,20 @@ def check_results_header():
                      "(no model has been called yet).")
 
 
+def check_api_keys():
+    """Stop before any model call if a provider's key is missing: a partial run spends money and fails midway."""
+    if MOCK:
+        return
+    missing = missing_keys(ALL_MODELS)
+    if missing:
+        lines = "\n".join(f"  {model}: set {' or '.join(keys)} in .env" for model, keys in missing.items())
+        sys.exit(f"Missing API keys (no model has been called yet):\n{lines}\n"
+                 "Check each key with: python src/check_keys.py")
+
+
 def main():
     check_results_header()
+    check_api_keys()
     rows = []
     outputs = {"_meta": {"run_id": run_id(), "mode": "mock" if MOCK else "real", "prompt_version": P.PROMPT_VERSION,
                          "persona_mode": PERSONA_MODE, "persona_budget": PERSONA_BUDGET, "n_personas": len(PERSONAS),
