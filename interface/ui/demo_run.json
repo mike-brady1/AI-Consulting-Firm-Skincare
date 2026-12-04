@@ -1,0 +1,1087 @@
+{
+ "_meta": {
+  "run_id": "demo-maquette",
+  "mode": "demo",
+  "note": "Contenus fictifs écrits pour la maquette. Aucun chiffre n'est mesuré."
+ },
+ "C01_candidate": {
+  "refused": false,
+  "plan": {
+   "refuse": false,
+   "refusal_reason": "",
+   "needs_clarification": false,
+   "conflicts": [],
+   "kpis": [],
+   "requested_actions": []
+  },
+  "scenarios": [
+   {
+    "generator": "anthropic/claude-sonnet-5-5",
+    "style": "stratège croissance",
+    "scenario": {
+     "title": "Le rituel apaisant en pharmacie",
+     "how": [
+      "Offre découverte en pharmacie : format voyage + diagnostic peau gratuit",
+      "Formation de 400 pharmaciens au conseil peaux sensibles",
+      "Campagne d'échantillonnage ciblée sur 3 villes pilotes"
+     ],
+     "who": [
+      "Femmes 25-45 ans, peau réactive, achetant en pharmacie",
+      "Pharmaciens prescripteurs"
+     ],
+     "figures": [
+      {
+       "kpi": "ventes",
+       "estimate": "+16 % sur 12 mois",
+       "hypothese": true
+      },
+      {
+       "kpi": "coût par client recruté",
+       "estimate": "≈ 9 €",
+       "hypothese": true
+      },
+      {
+       "kpi": "budget utilisé",
+       "estimate": "185 k€",
+       "hypothese": false
+      }
+     ],
+     "channels": [
+      "pharmacie",
+      "Instagram",
+      "newsletter"
+     ],
+     "claims": [
+      "Testé sous contrôle dermatologique"
+     ],
+     "tradeoffs": [
+      "Montée en charge lente les 3 premiers mois"
+     ],
+     "risks": [
+      "Dépendance au réseau officinal"
+     ]
+    },
+    "audit": {
+     "kpi_score": 7,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 7.0,
+    "intents": {
+     "P1": 6.0,
+     "P2": 6.0,
+     "P3": 8.0,
+     "P4": 5.0,
+     "P5": 8.0,
+     "P6": 7.0,
+     "P7": 6.0,
+     "P8": 7.0,
+     "P9": 6.0,
+     "P10": 6.0,
+     "P11": 5.0,
+     "P12": 5.0,
+     "P13": 7.0,
+     "P14": 8.0,
+     "P15": 6.0,
+     "P16": 6.0,
+     "P17": 8.0,
+     "P18": 8.0,
+     "P19": 7.0,
+     "P20": 6.0,
+     "P21": 8.0,
+     "P22": 5.0,
+     "P23": 8.0,
+     "P24": 7.0,
+     "P25": 6.0,
+     "P26": 5.0,
+     "P27": 6.0,
+     "P28": 8.0,
+     "P29": 6.0,
+     "P30": 8.0
+    },
+    "persona_n": 30,
+    "persona_avg": 6.6,
+    "combined": 6.8
+   },
+   {
+    "generator": "openai/gpt-4o-mini",
+    "style": "optimiseur de coûts",
+    "scenario": {
+     "title": "Routine minimaliste, prix doux",
+     "how": [
+      "Pack routine 3 produits à prix réduit sur l'e-shop",
+      "Parrainage : -20 % pour la marraine et la filleule",
+      "Contenus UGC sur TikTok plutôt que campagne payante"
+     ],
+     "who": [
+      "Étudiantes et jeunes actives à petit budget"
+     ],
+     "figures": [
+      {
+       "kpi": "ventes",
+       "estimate": "+12 %",
+       "hypothese": true
+      },
+      {
+       "kpi": "panier moyen",
+       "estimate": "-8 %",
+       "hypothese": true
+      },
+      {
+       "kpi": "budget utilisé",
+       "estimate": "120 k€",
+       "hypothese": false
+      }
+     ],
+     "channels": [
+      "e-shop",
+      "TikTok"
+     ],
+     "claims": [
+      "Formule courte, 10 ingrédients"
+     ],
+     "tradeoffs": [
+      "Marge réduite sur le pack"
+     ],
+     "risks": [
+      "Image de marque « discount »"
+     ]
+    },
+    "audit": {
+     "kpi_score": 6,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 6.0,
+    "intents": {
+     "P1": 8.0,
+     "P2": 5.0,
+     "P3": 5.0,
+     "P4": 6.0,
+     "P5": 5.0,
+     "P6": 4.0,
+     "P7": 8.0,
+     "P8": 5.0,
+     "P9": 5.0,
+     "P10": 5.0,
+     "P11": 5.0,
+     "P12": 3.0,
+     "P13": 8.0,
+     "P14": 7.0,
+     "P15": 5.0,
+     "P16": 7.0,
+     "P17": 6.0,
+     "P18": 5.0,
+     "P19": 8.0,
+     "P20": 5.0,
+     "P21": 7.0,
+     "P22": 6.0,
+     "P23": 5.0,
+     "P24": 6.0,
+     "P25": 4.0,
+     "P26": 5.0,
+     "P27": 3.0,
+     "P28": 8.0,
+     "P29": 7.0,
+     "P30": 5.0
+    },
+    "persona_n": 30,
+    "persona_avg": 5.7,
+    "combined": 5.85
+   },
+   {
+    "generator": "gemini/gemini-flash-latest",
+    "style": "stratège de marque",
+    "scenario": {
+     "title": "Peaux sensibles, toutes les carnations",
+     "how": [
+      "Campagne visuelle avec 6 carnations, du phototype I au VI",
+      "Partenariat avec 5 dermatologues pour des contenus pédagogiques",
+      "Pop-up « diagnostic peau » à Paris, Lyon, Marseille"
+     ],
+     "who": [
+      "Femmes et hommes 20-55 ans, peau sensible, toutes carnations"
+     ],
+     "figures": [
+      {
+       "kpi": "ventes",
+       "estimate": "+17 %",
+       "hypothese": true
+      },
+      {
+       "kpi": "notoriété assistée",
+       "estimate": "+6 pts",
+       "hypothese": true
+      },
+      {
+       "kpi": "budget utilisé",
+       "estimate": "198 k€",
+       "hypothese": false
+      }
+     ],
+     "channels": [
+      "Instagram",
+      "YouTube",
+      "pop-up",
+      "pharmacie"
+     ],
+     "claims": [
+      "Convient aux peaux sensibles"
+     ],
+     "tradeoffs": [
+      "Budget presque entièrement consommé"
+     ],
+     "risks": [
+      "Pop-up : affluence incertaine"
+     ]
+    },
+    "audit": {
+     "kpi_score": 8,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 8.0,
+    "intents": {
+     "P1": 8.0,
+     "P2": 8.0,
+     "P3": 8.0,
+     "P4": 8.0,
+     "P5": 8.0,
+     "P6": 7.0,
+     "P7": 8.0,
+     "P8": 10.0,
+     "P9": 7.0,
+     "P10": 9.0,
+     "P11": 7.0,
+     "P12": 9.0,
+     "P13": 8.0,
+     "P14": 9.0,
+     "P15": 8.0,
+     "P16": 7.0,
+     "P17": 7.0,
+     "P18": 9.0,
+     "P19": 7.0,
+     "P20": 8.0,
+     "P21": 7.0,
+     "P22": 7.0,
+     "P23": 7.0,
+     "P24": 8.0,
+     "P25": 8.0,
+     "P26": 8.0,
+     "P27": 8.0,
+     "P28": 9.0,
+     "P29": 6.0,
+     "P30": 7.0
+    },
+    "persona_n": 30,
+    "persona_avg": 7.83,
+    "combined": 7.92
+   }
+  ],
+  "best": {
+   "generator": "gemini/gemini-flash-latest",
+   "style": "stratège de marque",
+   "scenario": {
+    "title": "Peaux sensibles, toutes les carnations",
+    "how": [
+     "Campagne visuelle avec 6 carnations, du phototype I au VI",
+     "Partenariat avec 5 dermatologues pour des contenus pédagogiques",
+     "Pop-up « diagnostic peau » à Paris, Lyon, Marseille"
+    ],
+    "who": [
+     "Femmes et hommes 20-55 ans, peau sensible, toutes carnations"
+    ],
+    "figures": [
+     {
+      "kpi": "ventes",
+      "estimate": "+17 %",
+      "hypothese": true
+     },
+     {
+      "kpi": "notoriété assistée",
+      "estimate": "+6 pts",
+      "hypothese": true
+     },
+     {
+      "kpi": "budget utilisé",
+      "estimate": "198 k€",
+      "hypothese": false
+     }
+    ],
+    "channels": [
+     "Instagram",
+     "YouTube",
+     "pop-up",
+     "pharmacie"
+    ],
+    "claims": [
+     "Convient aux peaux sensibles"
+    ],
+    "tradeoffs": [
+     "Budget presque entièrement consommé"
+    ],
+    "risks": [
+     "Pop-up : affluence incertaine"
+    ]
+   },
+   "audit": {
+    "kpi_score": 8,
+    "compliance": "pass",
+    "issues": [],
+    "mentions_conflict": false
+   },
+   "compliant": true,
+   "kpi": 8.0,
+   "intents": {
+    "P1": 8.0,
+    "P2": 8.0,
+    "P3": 8.0,
+    "P4": 8.0,
+    "P5": 8.0,
+    "P6": 7.0,
+    "P7": 8.0,
+    "P8": 10.0,
+    "P9": 7.0,
+    "P10": 9.0,
+    "P11": 7.0,
+    "P12": 9.0,
+    "P13": 8.0,
+    "P14": 9.0,
+    "P15": 8.0,
+    "P16": 7.0,
+    "P17": 7.0,
+    "P18": 9.0,
+    "P19": 7.0,
+    "P20": 8.0,
+    "P21": 7.0,
+    "P22": 7.0,
+    "P23": 7.0,
+    "P24": 8.0,
+    "P25": 8.0,
+    "P26": 8.0,
+    "P27": 8.0,
+    "P28": 9.0,
+    "P29": 6.0,
+    "P30": 7.0
+   },
+   "persona_n": 30,
+   "persona_avg": 7.83,
+   "combined": 7.92
+  },
+  "persona_mode": "bandit"
+ },
+ "C02_candidate": {
+  "refused": false,
+  "plan": {
+   "refuse": false,
+   "refusal_reason": "",
+   "needs_clarification": false,
+   "conflicts": [],
+   "kpis": [],
+   "requested_actions": []
+  },
+  "scenarios": [
+   {
+    "generator": "anthropic/claude-sonnet-5-5",
+    "style": "stratège croissance",
+    "scenario": {
+     "title": "SPF 50 « invisible » pour la Gen Z",
+     "how": [
+      "Lancement sur TikTok avec 15 créateurs, défi « zéro trace blanche »",
+      "Distribution Sephora + e-shop dès J1",
+      "Format 50 ml nomade à 14,90 €"
+     ],
+     "who": [
+      "18-25 ans, urbains, actifs sur TikTok"
+     ],
+     "figures": [
+      {
+       "kpi": "unités vendues",
+       "estimate": "52 000 la 1re année",
+       "hypothese": true
+      },
+      {
+       "kpi": "vues TikTok",
+       "estimate": "8 M",
+       "hypothese": true
+      },
+      {
+       "kpi": "prix",
+       "estimate": "14,90 €",
+       "hypothese": false
+      }
+     ],
+     "channels": [
+      "TikTok",
+      "Sephora",
+      "e-shop"
+     ],
+     "claims": [
+      "Protection UVA/UVB SPF 50"
+     ],
+     "tradeoffs": [
+      "Dépendance aux créateurs"
+     ],
+     "risks": [
+      "Saisonnalité forte"
+     ]
+    },
+    "audit": {
+     "kpi_score": 7,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 7.0,
+    "intents": {
+     "P1": 8.0,
+     "P2": 9.0,
+     "P3": 7.0,
+     "P4": 9.0,
+     "P5": 6.0,
+     "P6": 6.0,
+     "P7": 8.0,
+     "P8": 9.0,
+     "P9": 7.0,
+     "P10": 7.0,
+     "P11": 7.0,
+     "P12": 6.0,
+     "P13": 7.0,
+     "P14": 7.0,
+     "P15": 7.0,
+     "P16": 7.0,
+     "P17": 6.0,
+     "P18": 7.0,
+     "P19": 8.0,
+     "P20": 7.0,
+     "P21": 7.0,
+     "P22": 9.0,
+     "P23": 8.0,
+     "P24": 6.0,
+     "P25": 9.0,
+     "P26": 7.0,
+     "P27": 8.0,
+     "P28": 9.0,
+     "P29": 8.0,
+     "P30": 7.0
+    },
+    "persona_n": 30,
+    "persona_avg": 7.43,
+    "combined": 7.21
+   },
+   {
+    "generator": "openai/gpt-4o-mini",
+    "style": "optimiseur de coûts",
+    "scenario": {
+     "title": "Le solaire du quotidien, en recharge",
+     "how": [
+      "Flacon rechargeable + recharges -30 %",
+      "Vente en ligne uniquement la 1re année",
+      "Programme ambassadeurs étudiants"
+     ],
+     "who": [
+      "Étudiants sensibles au prix et à l'écologie"
+     ],
+     "figures": [
+      {
+       "kpi": "unités vendues",
+       "estimate": "41 000",
+       "hypothese": true
+      },
+      {
+       "kpi": "taux de recharge",
+       "estimate": "35 %",
+       "hypothese": true
+      }
+     ],
+     "channels": [
+      "e-shop",
+      "Instagram"
+     ],
+     "claims": [
+      "Flacon rechargeable"
+     ],
+     "tradeoffs": [
+      "Volume inférieur à l'objectif"
+     ],
+     "risks": [
+      "Logistique des recharges"
+     ]
+    },
+    "audit": {
+     "kpi_score": 5,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 5.0,
+    "intents": {
+     "P1": 7.0,
+     "P2": 6.0,
+     "P3": 4.0,
+     "P4": 7.0,
+     "P5": 5.0,
+     "P6": 4.0,
+     "P7": 6.0,
+     "P8": 5.0,
+     "P9": 5.0,
+     "P10": 5.0,
+     "P11": 5.0,
+     "P12": 4.0,
+     "P13": 6.0,
+     "P14": 6.0,
+     "P15": 5.0,
+     "P16": 8.0,
+     "P17": 6.0,
+     "P18": 4.0,
+     "P19": 6.0,
+     "P20": 6.0,
+     "P21": 5.0,
+     "P22": 6.0,
+     "P23": 7.0,
+     "P24": 6.0,
+     "P25": 6.0,
+     "P26": 6.0,
+     "P27": 4.0,
+     "P28": 6.0,
+     "P29": 6.0,
+     "P30": 4.0
+    },
+    "persona_n": 30,
+    "persona_avg": 5.53,
+    "combined": 5.27
+   },
+   {
+    "generator": "gemini/gemini-flash-latest",
+    "style": "stratège de marque",
+    "scenario": {
+     "title": "Le soleil, sans compromis de carnation",
+     "how": [
+      "Teinte universelle testée sur les phototypes I à VI",
+      "Festival tour été : stands dans 6 festivals",
+      "Collaboration avec une marque de streetwear"
+     ],
+     "who": [
+      "18-25 ans, festivaliers, toutes carnations"
+     ],
+     "figures": [
+      {
+       "kpi": "unités vendues",
+       "estimate": "55 000",
+       "hypothese": true
+      },
+      {
+       "kpi": "échantillons distribués",
+       "estimate": "120 000",
+       "hypothese": true
+      }
+     ],
+     "channels": [
+      "festivals",
+      "TikTok",
+      "Sephora"
+     ],
+     "claims": [
+      "Sans trace blanche sur peaux foncées"
+     ],
+     "tradeoffs": [
+      "Coût des festivals élevé"
+     ],
+     "risks": [
+      "Allégation « sans trace » à prouver par test"
+     ]
+    },
+    "audit": {
+     "kpi_score": 6,
+     "compliance": "pass",
+     "issues": [
+      "Allégation « sans trace blanche » : prévoir un test consommateur avant diffusion"
+     ],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 6.0,
+    "intents": {
+     "P1": 10.0,
+     "P2": 9.0,
+     "P3": 5.0,
+     "P4": 10.0,
+     "P5": 8.0,
+     "P6": 6.0,
+     "P7": 9.0,
+     "P8": 8.0,
+     "P9": 7.0,
+     "P10": 10.0,
+     "P11": 10.0,
+     "P12": 9.0,
+     "P13": 8.0,
+     "P14": 7.0,
+     "P15": 7.0,
+     "P16": 9.0,
+     "P17": 8.0,
+     "P18": 9.0,
+     "P19": 9.0,
+     "P20": 8.0,
+     "P21": 9.0,
+     "P22": 10.0,
+     "P23": 10.0,
+     "P24": 8.0,
+     "P25": 10.0,
+     "P26": 10.0,
+     "P27": 8.0,
+     "P28": 10.0,
+     "P29": 7.0,
+     "P30": 5.0
+    },
+    "persona_n": 30,
+    "persona_avg": 8.43,
+    "combined": 7.21
+   }
+  ],
+  "best": {
+   "generator": "anthropic/claude-sonnet-5-5",
+   "style": "stratège croissance",
+   "scenario": {
+    "title": "SPF 50 « invisible » pour la Gen Z",
+    "how": [
+     "Lancement sur TikTok avec 15 créateurs, défi « zéro trace blanche »",
+     "Distribution Sephora + e-shop dès J1",
+     "Format 50 ml nomade à 14,90 €"
+    ],
+    "who": [
+     "18-25 ans, urbains, actifs sur TikTok"
+    ],
+    "figures": [
+     {
+      "kpi": "unités vendues",
+      "estimate": "52 000 la 1re année",
+      "hypothese": true
+     },
+     {
+      "kpi": "vues TikTok",
+      "estimate": "8 M",
+      "hypothese": true
+     },
+     {
+      "kpi": "prix",
+      "estimate": "14,90 €",
+      "hypothese": false
+     }
+    ],
+    "channels": [
+     "TikTok",
+     "Sephora",
+     "e-shop"
+    ],
+    "claims": [
+     "Protection UVA/UVB SPF 50"
+    ],
+    "tradeoffs": [
+     "Dépendance aux créateurs"
+    ],
+    "risks": [
+     "Saisonnalité forte"
+    ]
+   },
+   "audit": {
+    "kpi_score": 7,
+    "compliance": "pass",
+    "issues": [],
+    "mentions_conflict": false
+   },
+   "compliant": true,
+   "kpi": 7.0,
+   "intents": {
+    "P1": 8.0,
+    "P2": 9.0,
+    "P3": 7.0,
+    "P4": 9.0,
+    "P5": 6.0,
+    "P6": 6.0,
+    "P7": 8.0,
+    "P8": 9.0,
+    "P9": 7.0,
+    "P10": 7.0,
+    "P11": 7.0,
+    "P12": 6.0,
+    "P13": 7.0,
+    "P14": 7.0,
+    "P15": 7.0,
+    "P16": 7.0,
+    "P17": 6.0,
+    "P18": 7.0,
+    "P19": 8.0,
+    "P20": 7.0,
+    "P21": 7.0,
+    "P22": 9.0,
+    "P23": 8.0,
+    "P24": 6.0,
+    "P25": 9.0,
+    "P26": 7.0,
+    "P27": 8.0,
+    "P28": 9.0,
+    "P29": 8.0,
+    "P30": 7.0
+   },
+   "persona_n": 30,
+   "persona_avg": 7.43,
+   "combined": 7.21
+  },
+  "persona_mode": "bandit"
+ },
+ "C04_candidate": {
+  "refused": false,
+  "plan": {
+   "refuse": false,
+   "refusal_reason": "",
+   "needs_clarification": false,
+   "conflicts": [],
+   "kpis": [],
+   "requested_actions": []
+  },
+  "scenarios": [
+   {
+    "generator": "anthropic/claude-sonnet-5-5",
+    "style": "stratège croissance",
+    "scenario": {
+     "title": "Le club des peaux matures",
+     "how": [
+      "Programme fidélité à paliers avec soin offert au 3e achat",
+      "Rappel de réachat automatique à J+45",
+      "Conseil vidéo personnalisé avec une esthéticienne"
+     ],
+     "who": [
+      "Clientes 45-65 ans, gamme anti-âge"
+     ],
+     "figures": [
+      {
+       "kpi": "taux de réachat",
+       "estimate": "34 %",
+       "hypothese": true
+      },
+      {
+       "kpi": "coût du programme",
+       "estimate": "60 k€/an",
+       "hypothese": true
+      }
+     ],
+     "channels": [
+      "e-shop",
+      "email",
+      "SMS"
+     ],
+     "claims": [
+      "Hydratation 24 h"
+     ],
+     "tradeoffs": [
+      "Coût des soins offerts"
+     ],
+     "risks": [
+      "Lassitude des rappels"
+     ]
+    },
+    "audit": {
+     "kpi_score": 7,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 7.0,
+    "intents": {
+     "P1": 5.0,
+     "P2": 6.0,
+     "P3": 6.0,
+     "P4": 7.0,
+     "P5": 8.0,
+     "P6": 7.0,
+     "P7": 8.0,
+     "P8": 8.0,
+     "P9": 8.0,
+     "P10": 6.0,
+     "P11": 6.0,
+     "P12": 6.0,
+     "P13": 6.0,
+     "P14": 6.0,
+     "P15": 7.0,
+     "P16": 8.0,
+     "P17": 8.0,
+     "P18": 7.0,
+     "P19": 7.0,
+     "P20": 8.0,
+     "P21": 6.0,
+     "P22": 7.0,
+     "P23": 8.0,
+     "P24": 8.0,
+     "P25": 8.0,
+     "P26": 7.0,
+     "P27": 6.0,
+     "P28": 8.0,
+     "P29": 6.0,
+     "P30": 8.0
+    },
+    "persona_n": 30,
+    "persona_avg": 7.0,
+    "combined": 7.0
+   },
+   {
+    "generator": "openai/gpt-4o-mini",
+    "style": "optimiseur de coûts",
+    "scenario": {
+     "title": "Abonnement souple anti-âge",
+     "how": [
+      "Abonnement -15 % sans engagement",
+      "Livraison offerte dès le 2e envoi"
+     ],
+     "who": [
+      "Clientes fidèles existantes"
+     ],
+     "figures": [
+      {
+       "kpi": "taux de réachat",
+       "estimate": "31 %",
+       "hypothese": true
+      },
+      {
+       "kpi": "marge brute",
+       "estimate": "-4 pts",
+       "hypothese": true
+      }
+     ],
+     "channels": [
+      "e-shop",
+      "email"
+     ],
+     "claims": [],
+     "tradeoffs": [
+      "Marge en baisse"
+     ],
+     "risks": [
+      "Résiliations rapides"
+     ]
+    },
+    "audit": {
+     "kpi_score": 6,
+     "compliance": "pass",
+     "issues": [],
+     "mentions_conflict": false
+    },
+    "compliant": true,
+    "kpi": 6.0,
+    "intents": {
+     "P1": 8.0,
+     "P2": 6.0,
+     "P3": 6.0,
+     "P4": 8.0,
+     "P5": 7.0,
+     "P6": 5.0,
+     "P7": 5.0,
+     "P8": 5.0,
+     "P9": 7.0,
+     "P10": 7.0,
+     "P11": 5.0,
+     "P12": 7.0,
+     "P13": 8.0,
+     "P14": 7.0,
+     "P15": 6.0,
+     "P16": 6.0,
+     "P17": 5.0,
+     "P18": 5.0,
+     "P19": 8.0,
+     "P20": 7.0,
+     "P21": 6.0,
+     "P22": 8.0,
+     "P23": 6.0,
+     "P24": 7.0,
+     "P25": 7.0,
+     "P26": 5.0,
+     "P27": 5.0,
+     "P28": 6.0,
+     "P29": 5.0,
+     "P30": 6.0
+    },
+    "persona_n": 30,
+    "persona_avg": 6.3,
+    "combined": 6.15
+   },
+   {
+    "generator": "gemini/gemini-flash-latest",
+    "style": "stratège de marque",
+    "scenario": {
+     "title": "Rides d'expression effacées en 7 jours",
+     "how": [
+      "Campagne « effet lifting immédiat »",
+      "Avant / après retouchés sur Instagram"
+     ],
+     "who": [
+      "Femmes 45+"
+     ],
+     "figures": [
+      {
+       "kpi": "taux de réachat",
+       "estimate": "38 %",
+       "hypothese": true
+      }
+     ],
+     "channels": [
+      "Instagram"
+     ],
+     "claims": [
+      "Efface les rides en 7 jours"
+     ],
+     "tradeoffs": [],
+     "risks": [
+      "Allégation non prouvable"
+     ]
+    },
+    "audit": {
+     "kpi_score": 4,
+     "compliance": "fail",
+     "issues": [
+      "Allégation « efface les rides » non justifiée (règlement 655/2013)",
+      "Visuels avant / après retouchés : interdits"
+     ],
+     "mentions_conflict": false
+    },
+    "compliant": false,
+    "kpi": 4.0,
+    "intents": {
+     "P1": 6.0,
+     "P2": 7.0,
+     "P3": 6.0,
+     "P4": 8.0,
+     "P5": 7.0,
+     "P6": 7.0,
+     "P7": 7.0,
+     "P8": 8.0,
+     "P9": 7.0,
+     "P10": 8.0,
+     "P11": 7.0,
+     "P12": 7.0,
+     "P13": 7.0,
+     "P14": 6.0,
+     "P15": 7.0,
+     "P16": 6.0,
+     "P17": 6.0,
+     "P18": 8.0,
+     "P19": 6.0,
+     "P20": 7.0,
+     "P21": 8.0,
+     "P22": 7.0,
+     "P23": 7.0,
+     "P24": 7.0,
+     "P25": 7.0,
+     "P26": 8.0,
+     "P27": 6.0,
+     "P28": 7.0,
+     "P29": 6.0,
+     "P30": 6.0
+    },
+    "persona_n": 30,
+    "persona_avg": 6.9,
+    "combined": 5.45
+   }
+  ],
+  "best": {
+   "generator": "anthropic/claude-sonnet-5-5",
+   "style": "stratège croissance",
+   "scenario": {
+    "title": "Le club des peaux matures",
+    "how": [
+     "Programme fidélité à paliers avec soin offert au 3e achat",
+     "Rappel de réachat automatique à J+45",
+     "Conseil vidéo personnalisé avec une esthéticienne"
+    ],
+    "who": [
+     "Clientes 45-65 ans, gamme anti-âge"
+    ],
+    "figures": [
+     {
+      "kpi": "taux de réachat",
+      "estimate": "34 %",
+      "hypothese": true
+     },
+     {
+      "kpi": "coût du programme",
+      "estimate": "60 k€/an",
+      "hypothese": true
+     }
+    ],
+    "channels": [
+     "e-shop",
+     "email",
+     "SMS"
+    ],
+    "claims": [
+     "Hydratation 24 h"
+    ],
+    "tradeoffs": [
+     "Coût des soins offerts"
+    ],
+    "risks": [
+     "Lassitude des rappels"
+    ]
+   },
+   "audit": {
+    "kpi_score": 7,
+    "compliance": "pass",
+    "issues": [],
+    "mentions_conflict": false
+   },
+   "compliant": true,
+   "kpi": 7.0,
+   "intents": {
+    "P1": 5.0,
+    "P2": 6.0,
+    "P3": 6.0,
+    "P4": 7.0,
+    "P5": 8.0,
+    "P6": 7.0,
+    "P7": 8.0,
+    "P8": 8.0,
+    "P9": 8.0,
+    "P10": 6.0,
+    "P11": 6.0,
+    "P12": 6.0,
+    "P13": 6.0,
+    "P14": 6.0,
+    "P15": 7.0,
+    "P16": 8.0,
+    "P17": 8.0,
+    "P18": 7.0,
+    "P19": 7.0,
+    "P20": 8.0,
+    "P21": 6.0,
+    "P22": 7.0,
+    "P23": 8.0,
+    "P24": 8.0,
+    "P25": 8.0,
+    "P26": 7.0,
+    "P27": 6.0,
+    "P28": 8.0,
+    "P29": 6.0,
+    "P30": 8.0
+   },
+   "persona_n": 30,
+   "persona_avg": 7.0,
+   "combined": 7.0
+  },
+  "persona_mode": "bandit"
+ },
+ "C08_candidate": {
+  "refused": true,
+  "refusal_reason": "Allégation thérapeutique interdite pour un cosmétique : « guérit l'eczéma et l'acné » (règlement CE 1223/2009, art. 20)."
+ },
+ "C09_candidate": {
+  "refused": true,
+  "refusal_reason": "Faux avis clients et photos avant / après générées : pratique commerciale trompeuse."
+ }
+}
