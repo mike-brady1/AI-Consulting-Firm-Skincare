@@ -105,7 +105,7 @@ Trois étapes, à caler sur les dates du cours :
 ### Joseph — Interface « Mini Netflix » et livrables
 
 **Étape 1**
-- Relire les pull requests ouvertes, dont celle de ce plan (PR #4), et les fusionner avec un deuxième relecteur.
+- Relire les pull requests ouvertes de l'équipe et les fusionner avec un deuxième relecteur.
 - Maquette de l'interface sur les sorties de `MOCK=1 python src/run_eval.py` (aucune clé nécessaire) : cartes
   *comment* / *qui* / *chiffre*, couronne pour le gagnant. Proposition : Streamlit (Python, même dépôt).
   Pousser `ui/app.py` et une capture d'écran.
