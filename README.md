@@ -94,7 +94,7 @@ Quatre fournisseurs, un compte (et une clé) par fournisseur : les crédits s'ac
 
 1. Chacun vérifie d'abord sa propre clé : mettre uniquement sa clé dans `.env`, lancer `python src/check_keys.py`,
    et obtenir « ok » sur sa ligne (les trois autres s'affichent « missing », c'est normal).
-2. La personne qui lance les exécutions (Membre 1) réunit ensuite les quatre clés. Le plus sûr : chaque détenteur
+2. mike-brady1, qui lance les exécutions, réunit ensuite les quatre clés. Le plus sûr : chaque détenteur
    l'invite comme membre de son organisation ou projet sur la plateforme du fournisseur, et elle crée sa propre clé.
    Sinon, transmettre la clé par un gestionnaire de mots de passe, **jamais** par chat, e-mail, capture d'écran ou
    dans le dépôt. Fixer une limite de dépenses sur chaque compte quand la plateforme le permet.
@@ -122,58 +122,14 @@ Les alias `...-latest` évoluent : la version réellement utilisée est notée d
 - Aucune clé API dans le dépôt (`.env` est ignoré par git).
 - Chaque résultat est marqué « mesuré », « calculé » ou « encore hypothétique ».
 
-## Répartition du travail (4 membres)
+## Répartition du travail
 
-Remplacer « Membre 1 » à « Membre 4 » par les prénoms. Chacun travaille sur sa propre branche et ouvre une pull request
-relue par son binôme (1 ↔ 3, 2 ↔ 4) ; personne ne pousse directement sur `main`.
+Plan complet — ce qui est fait, et ce que chacun doit pousser jusqu'à l'interface finale : [`docs/plan_equipe.md`](docs/plan_equipe.md).
+Chacun prend la partie de la chaîne que son fournisseur alimente ; chaque pull request est relue par le binôme.
 
-| Membre | Rôle | Livrable C3 | Relu par |
-|---|---|---|---|
-| Membre 1 | Évaluation LLM | Tableaux « LLM » et « Bandit » du doc C3, remplis avec des chiffres *mesurés* | Membre 3 |
-| Membre 2 | Diffusion et biais | Tableau « Diffusion » et section 5 « Incident reproductible » | Membre 4 |
-| Membre 3 | Qualité et conformité | Ligne « Accord auditeur / relecture humaine » et revues manuelles | Membre 1 |
-| Membre 4 | Produit et livrables | Doc C3 complet (sections 6 à 8), présentation à jour, maquette « Mini Netflix » | Membre 2 |
-
-### Membre 1 — Évaluation LLM
-
-- Créer un compte par fournisseur (Anthropic, OpenAI, Google, Mistral), y inviter l'équipe, gérer le budget
-  (estimation : moins de 1 $ par exécution, *calculé*).
-- `python src/run_eval.py` (candidat, baseline simple, baseline best-of-N), puis
-  `PERSONA_MODE=exhaustive python src/run_eval.py` et `python src/bandit_eval.py experiments/outputs/<run_id>.json`.
-- Remplir les tableaux « LLM » et « Bandit » de `docs/03_preuve_technique.md`. La comparaison qui compte est candidat
-  vs baseline best-of-N.
-- Ensuite : l'étape de fusion des scénarios (comparée au meilleur scénario seul, sur les mêmes audits).
-
-### Membre 2 — Diffusion et biais
-
-- Corriger l'expérience avant de l'exécuter : aujourd'hui, baseline et candidat diffèrent à la fois par le nombre de
-  pas (1 vs 4) **et** par la teinte décrite dans le prompt, donc l'effet ne peut être attribué à aucun des deux.
-  Ne changer qu'une variable à la fois (même nombre de pas, avec ou sans teinte), prévoir plusieurs seeds par
-  phototype, et exclure la première image (préchauffage GPU) des temps mesurés.
-- Exécuter sur Colab (GPU T4), annoter `skin_tone_ok_manual` et `quality_note` dans `experiments/diffusion_results.csv`.
-- Remplir le tableau « Diffusion » et la section 5 (incident reproductible + hypothèse de correction).
-- Ensuite : faire réagir des personas « vision » aux visuels générés.
-
-### Membre 3 — Qualité et conformité
-
-- Relire 3 sorties de l'auditeur (à partir de `experiments/outputs/<run_id>.json` de Membre 1) et calculer le taux
-  d'accord avec le jugement humain.
-- Faire les revues manuelles listées à la fin de `run_eval.py` (C01, C05, C07, C08).
-- Trouver des données de marché autorisées pour ancrer les 30 personas (sinon, elles restent *encore hypothétiques*)
-  et vérifier les règles : allégations UE (1223/2009, 655/2013), marquage des visuels générés par IA (AI Act, art. 50).
-- Ensuite : le contrôle de cohérence et de conformité du scénario fusionné.
-- En attendant les sorties de Membre 1, commencer par les sources de marché et la grille de relecture.
-
-### Membre 4 — Produit et livrables
-
-- Relire et fusionner dans `main` les branches en cours (pull request #1 et `claude/brave-cori-d39r4u`).
-- Construire une maquette « Mini Netflix » (cartes *comment* / *qui* / *chiffre*, couronne pour le gagnant) à partir des
-  sorties de `MOCK=1 python src/run_eval.py` : même format JSON que les vraies sorties, aucune clé API nécessaire.
-- Rédiger les sections 6 à 8 du doc C3 et mettre à jour `docs/presentation_projet.pptx` avec les vrais chiffres.
-- Ensuite : brancher l'interface sur les vraies sorties.
-
-### Ordre de travail
-
-1. Membre 1 lance les vraies exécutions en premier : Membre 3 relit ses sorties, Membre 4 reporte les chiffres.
-2. Membre 2 (Colab) et la maquette de Membre 4 (mode MOCK) ne dépendent de personne et démarrent tout de suite.
-3. La décision (section 6 du doc C3) se prend à quatre, à partir des tableaux remplis, pas des impressions.
+| Personne | Rôle | Binôme |
+|---|---|---|
+| mike-brady1 | Évaluation et chaîne LLM : exécutions réelles, bandit, fusion, export pour l'interface | Arthur |
+| Erminio | Visuels, biais de teinte de peau, personas « vision » | Joseph |
+| Arthur | Qualité, conformité et données : relecture humaine, sources des personas, AI Act | mike-brady1 |
+| Joseph | Interface « Mini Netflix » et livrables : rapport, présentation, démo | Erminio |
