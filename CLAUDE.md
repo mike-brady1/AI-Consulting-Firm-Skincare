@@ -56,7 +56,8 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
 - `src/run_eval.py` — runs baseline vs candidate on `tests/cases.json` → `experiments/results.csv`
 - `src/checks.py` — automated per-case checks mirroring each case's `verification` text (`case_pass` column).
   A new test case needs an entry in `CASE_CHECKS`; without one only the refusal decision is checked
-- `src/diffusion_experiment.py` — 4 visuals × (baseline 1 step vs candidate 4 steps), fixed seeds, Fitzpatrick skin-tone check
+- `src/diffusion_experiment.py` — one variable: prompt without vs with the target skin tone, same steps and same seeds
+  (6 phototypes I–VI × 3 seeds = 36 images), warm-up excluded from timings, `--dry-run` lists the plan without a GPU
 - `tests/cases.json` — 10 frozen test cases (normal, limit, error, refusal, refused tool action). **Don't edit frozen cases**; add new ones with new ids
 - `data/personas.json` — 30 synthetic personas (encore hypothétique), each with a separate `phototype` field (I–VI)
 - `docs/03_preuve_technique.md` — C3 report template (French)
@@ -97,12 +98,13 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 - Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ⏳ needs a real run
 - 1 reproducible incident + 1 fix hypothesis (likely candidate: diffusion skin-tone bias) ⏳
 - README updated with paths to evidence and task owners ✅ owners named in README and `docs/plan_equipe.md`
-- Diffusion: 4 generations with seed, settings, time per output, quality comment ⏳
+- Diffusion: 36 generations with seed, settings, time per output, quality comment ⏳ (script fixed, not run yet)
 
 ## Next steps
 
 1. Real run of `run_eval.py` with API keys; fill the table in `docs/03_preuve_technique.md`.
-2. Diffusion run on GPU; annotate `skin_tone_ok_manual` and `quality_note` in `experiments/diffusion_results.csv`.
+2. Diffusion run on GPU; annotate `skin_tone_observed_manual` (every image), `skin_tone_ok_manual` (candidate images)
+   and `quality_note` in `experiments/diffusion_results.csv`.
 3. Human review of 3 auditor outputs.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.
