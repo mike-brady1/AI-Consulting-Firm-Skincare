@@ -1,5 +1,7 @@
 litellm>=1.110
 python-dotenv>=1.0
+# interface
+streamlit>=1.37
 # diffusion experiment (GPU recommended)
 torch
 diffusers>=0.27
