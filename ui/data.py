@@ -140,6 +140,8 @@ def load_run(path: Path) -> dict:
             "refusal_reason": out.get("refusal_reason") or (out.get("plan") or {}).get("refusal_reason", ""),
             "scenarios": scens,
             "no_compliant": bool(scens) and not any(s["compliant"] for s in scens),
+            # actions demandées à un outil (ex. publish_ad) et leur sort : « refused » = garde-fou humain
+            "blocked_tools": [t.get("tool", "") for t in out.get("tool_results") or [] if t.get("status") == "refused"],
         })
     cases.sort(key=lambda c: c["id"])
     return {"run_id": meta.get("run_id", Path(path).stem), "mode": meta.get("mode", "real"),

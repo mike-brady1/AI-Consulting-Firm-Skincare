@@ -314,6 +314,9 @@ for case in cases:
         md(refusal_html(case))
         continue
     scens = case["scenarios"]
+    for tool in case.get("blocked_tools", []):
+        md(f'<div class="mode real">🔒 Action demandée : <b>{esc(tool)}</b> (publier). Bloquée par le garde-fou : '
+           'aucune publication sans validation humaine (règle R6).</div>')
     if case["no_compliant"]:
         md('<div class="mode mock">Aucun scénario conforme : le cabinet ne fait pas de recommandation pour cet objectif.</div>')
     for start in range(0, len(scens), 3):
