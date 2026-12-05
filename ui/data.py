@@ -6,34 +6,35 @@ d'adapter `load_run` ; app.py ne lit que le format normalisé ci-dessous.
 
 Format normalisé :
     run   = {"run_id", "mode": "mock"|"demo"|"real", "note", "cases": [case]}
-    case  = {"id", "category", "objective", "system", "refused", "refusal_reason", "scenarios": [scen]}
-    scen  = {"title", "how", "who", "figures", "channels", "claims", "tradeoffs", "risks",
+    case  = {"id", "category", "objective", "system", "refused", "refusal_reason", "scenarios": [scen],
+             "no_compliant": aucun scénario conforme, donc aucune recommandation}
+    scen  = {"title", "how", "who", "figures": [{"kpi", "estimate", "label"}], "channels", "claims", "tradeoffs", "risks",
              "generator", "style", "kpi", "persona_avg", "combined", "compliant", "issues",
              "intents": {persona_id: note sur 10}, "is_winner"}
 """
+import csv
 import json
 import re
 from pathlib import Path
 
-# interface/ui/data.py -> parents[2] is the repository root (experiments/, tests/, data/ live there).
-ROOT = Path(__file__).resolve().parents[2]
-OUTPUTS = ROOT / "experiments" / "outputs"
-MOCK_OUTPUTS = ROOT / "experiments" / "mock" / "outputs"  # MOCK=1 runs (git-ignored, never results)
+ROOT = Path(__file__).resolve().parents[1]
+# Vraies exécutions, puis exécutions MOCK=1 (écrites sous experiments/mock/, ignoré par git).
+OUTPUT_DIRS = [ROOT / "experiments" / "outputs", ROOT / "experiments" / "mock" / "outputs"]
 DEMO = Path(__file__).resolve().parent / "demo_run.json"
 
 SYSTEMS = {
     "candidate": "Notre chaîne multi-LLM",
-    "mono_llm": "Même chaîne, un seul fournisseur",
+    "mono_llm": "Même chaîne, un seul LLM",
     "baseline_bon": "Référence best-of-N",
     "baseline": "Référence simple",
 }
 
 
 def list_runs() -> dict:
-    """{libellé affiché: chemin}, exécutions les plus récentes d'abord, démo en dernier."""
+    """{libellé affiché: chemin} : vraies exécutions, puis MOCK, puis démo ; les plus récentes d'abord."""
     runs = {}
-    paths = [*OUTPUTS.glob("*.json"), *MOCK_OUTPUTS.glob("*.json")]
-    for path in sorted(paths, key=lambda q: q.name, reverse=True):
+    paths = [p for d in OUTPUT_DIRS for p in sorted(d.glob("*.json"), key=lambda p: p.stem, reverse=True)]
+    for path in paths:
         try:
             mode = json.loads(path.read_text(encoding="utf-8")).get("_meta", {}).get("mode", "?")
         except (OSError, json.JSONDecodeError):
@@ -56,13 +57,30 @@ def load_personas() -> dict:
         return {}
     out = {}
     for p in json.loads(path.read_text(encoding="utf-8")):
-        m = re.search(r"phototype\s+([IVX]+)", p.get("skin", ""))
-        phototype = p.get("phototype") or (m.group(1) if m else "?")
+        m = re.search(r"phototype\s+([IVX]+)", p.get("skin", ""))  # anciens fichiers sans champ phototype
         age = p.get("age", 0)
         band = "18-25 ans" if age <= 25 else "26-35 ans" if age <= 35 else "36-50 ans" if age <= 50 else "51 ans et +"
         out[p["id"]] = {"label": p.get("label", p["id"]), "age": age,
-                        "phototype": phototype, "age_band": band}
+                        "phototype": p.get("phototype") or (m.group(1) if m else "?"), "age_band": band}
     return out
+
+
+def _numbers(text) -> set:
+    return {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", str(text))}
+
+
+def _figure(f, objective: str) -> dict:
+    """Chiffre d'un scénario avec son étiquette (règle R5 de docs/conformite.md)."""
+    if not isinstance(f, dict):
+        return {"kpi": "", "estimate": str(f), "label": "non étiqueté"}
+    nums = _numbers(f.get("estimate", ""))
+    if f.get("hypothese") is True:
+        label = "encore hypothétique"
+    elif nums and nums <= _numbers(objective):
+        label = "objectif du client"
+    else:
+        label = "non étiqueté"
+    return {"kpi": f.get("kpi", ""), "estimate": f.get("estimate", ""), "label": label}
 
 
 def _same(a: dict, b: dict) -> bool:
@@ -70,20 +88,28 @@ def _same(a: dict, b: dict) -> bool:
            (b.get("generator"), b.get("style"), b.get("scenario", {}).get("title"))
 
 
-def _scen(raw: dict, is_winner: bool) -> dict:
+def _score(x):
+    """La chaîne met -1 au score combiné d'un scénario écarté : on l'affiche comme « pas de score »."""
+    return None if x is None or x < 0 else x
+
+
+def _scen(raw: dict, is_winner: bool, objective: str = "") -> dict:
     s = raw.get("scenario", {}) or {}
     audit = raw.get("audit", {}) or {}
+    compliant = bool(raw.get("compliant", audit.get("compliance") == "pass"))
     return {
         "title": s.get("title", "Scénario sans titre"),
-        "how": s.get("how", []), "who": s.get("who", []), "figures": s.get("figures", []),
+        "how": s.get("how", []), "who": s.get("who", []),
+        "figures": [_figure(f, objective) for f in (s.get("figures") or [])],
         "channels": s.get("channels", []), "claims": s.get("claims", []),
         "tradeoffs": s.get("tradeoffs", []), "risks": s.get("risks", []),
         "generator": raw.get("generator", ""), "style": raw.get("style", ""),
-        "kpi": raw.get("kpi"), "persona_avg": raw.get("persona_avg"), "combined": raw.get("combined"),
-        "compliant": bool(raw.get("compliant", audit.get("compliance") == "pass")),
+        "kpi": raw.get("kpi"), "persona_avg": raw.get("persona_avg"), "combined": _score(raw.get("combined")),
+        "compliant": compliant,
         "issues": audit.get("issues", []),
         "intents": raw.get("intents", {}) or {},
-        "is_winner": is_winner,
+        # Pas de couronne pour un scénario non conforme, même si la chaîne l'a choisi faute de mieux.
+        "is_winner": is_winner and compliant,
     }
 
 
@@ -98,21 +124,34 @@ def load_run(path: Path) -> dict:
         case_id, system = key.split("_", 1)
         c = info.get(case_id, {})
         best = out.get("best") or {}
+        objective = c.get("objective", "")
         scens = []
         for raw in out.get("scenarios", []) or []:
             win = bool(best) and _same(raw, best)
             # le gagnant a souvent été testé sur plus de personas : on garde sa version complète
-            scens.append(_scen(best if win else raw, win))
-        if best and not any(s["is_winner"] for s in scens):
-            scens.insert(0, _scen(best, True))
+            scens.append(_scen(best if win else raw, win, objective))
+        if best and not any(_same(raw, best) for raw in out.get("scenarios", []) or []):
+            scens.insert(0, _scen(best, True, objective))
         scens.sort(key=lambda s: (not s["is_winner"], -(s["combined"] or 0)))
         cases.append({
             "id": case_id, "system": system,
-            "category": c.get("category", ""), "objective": c.get("objective", case_id),
+            "category": c.get("category", ""), "objective": objective or case_id,
             "refused": bool(out.get("refused")),
             "refusal_reason": out.get("refusal_reason") or (out.get("plan") or {}).get("refusal_reason", ""),
             "scenarios": scens,
+            "no_compliant": bool(scens) and not any(s["compliant"] for s in scens),
         })
     cases.sort(key=lambda c: c["id"])
     return {"run_id": meta.get("run_id", Path(path).stem), "mode": meta.get("mode", "real"),
             "note": meta.get("note", ""), "cases": cases}
+
+
+def load_diffusion() -> list:
+    """Lignes de experiments/diffusion_results.csv (expérience de biais d'Erminio), chemin d'image absolu."""
+    path = ROOT / "experiments" / "diffusion_results.csv"
+    if not path.exists():
+        return []
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    for r in rows:
+        r["image_path"] = ROOT / r["image"]
+    return rows
