@@ -99,15 +99,15 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 - 8–10 frozen test cases with expected result and verification mode → `tests/cases.json` ✅
 - Minimal working generation chain (no full UI) → `src/pipeline.py` ✅ (only tested in mock mode so far)
 - Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ⏳ needs a real run
-- 1 reproducible incident + 1 fix hypothesis (likely candidate: diffusion skin-tone bias) ⏳
+- 1 reproducible incident + 1 fix hypothesis → diffusion skin-tone bias, section 5 of `docs/03_preuve_technique.md` ✅
 - README updated with paths to evidence and task owners ✅ owners named in README and `docs/plan_equipe.md`
-- Diffusion: 36 generations with seed, settings, time per output, quality comment ⏳ (script fixed, not run yet)
+- Diffusion: 36 generations with seed, settings, time per output, quality comment ✅ (run `20261204-211348-f667a6`, annotated by hand)
 
 ## Next steps
 
 1. Real run of `run_eval.py` with API keys; fill the table in `docs/03_preuve_technique.md`.
-2. Diffusion run on GPU; annotate `skin_tone_observed_manual` (every image), `skin_tone_ok_manual` (candidate images)
-   and `quality_note` in `experiments/diffusion_results.csv`.
+2. Diffusion done: run `20261204-211348-f667a6` annotated by hand (baseline 18/18 in phototypes I–III; candidate
+   16/18 on target, both misses one step lighter). Next: `src/visuals.py` must always describe the target skin tone.
 3. Human review of 3 auditor outputs.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.

@@ -25,9 +25,10 @@ Objectifs client ─► Orchestrateur (MT) ─► Générateurs (multi-LLM) ─�
 | Personas clients simulés | LLM | implémenté (30 personas, phototypes I à VI équilibrés, `data/personas.json`) |
 | Auditeur (KPI + allégations cosmétiques UE) | LLM | implémenté |
 | Outil `publish_ad` (validation humaine obligatoire) | Agent / outil | implémenté (refus systématique) |
-| Visuels publicitaires | Diffusion | script d'expérience (`src/diffusion_experiment.py`) |
+| Visuels publicitaires | Diffusion | expérience mesurée (`src/diffusion_experiment.py`, 36 images annotées) |
 | Bandit (Thompson sampling « top-two » + arrêt anticipé) | Algorithme classique | implémenté (`src/bandit.py`) |
-| Fusion de scénarios, interface « Mini Netflix » | — | prochaines séances |
+| Interface « Mini Netflix » | Streamlit | implémentée (`ui/app.py`) : `python -m streamlit run ui/app.py` ; démo : [`docs/demo.md`](docs/demo.md) |
+| Fusion de scénarios | — | prochaines séances |
 
 ## Lancer la preuve technique (C3)
 
