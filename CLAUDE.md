@@ -62,6 +62,11 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
   A new test case needs an entry in `CASE_CHECKS`; without one only the refusal decision is checked
 - `src/diffusion_experiment.py` — one variable: prompt without vs with the target skin tone, same steps and same seeds
   (6 phototypes I–VI × 3 seeds = 36 images), warm-up excluded from timings, `--dry-run` lists the plan without a GPU
+- `src/visuals.py` — one SDXL-Turbo visual per retained scenario of a run (winner per case; `--top K`, `--per-phototype`),
+  target skin tone always described (same wording as the experiment, phototypes spread I–VI), visible "Image générée
+  par IA" band + PNG metadata (docs/conformite.md R1), before/after prompts refused (R2) →
+  `experiments/visuals/<run_id>/<case_id>_<n>.png` + `visuals.csv` (manual skin-tone columns). `--dry-run` needs no GPU;
+  `MOCK=1` writes placeholders under `experiments/mock/visuals/`
 - `tests/cases.json` — 10 frozen test cases (normal, limit, error, refusal, refused tool action). **Don't edit frozen cases**; add new ones with new ids
 - `data/personas.json` — 30 synthetic personas (encore hypothétique), each with a separate `phototype` field (I–VI)
 - `docs/03_preuve_technique.md` — C3 report template (French)
@@ -77,6 +82,7 @@ python src/check_keys.py           # every provider must show "ok" before a real
 MOCK=1 python src/run_eval.py      # plumbing test only; writes to experiments/mock/ (git-ignored)
 python src/run_eval.py             # real run; --workers N cases in parallel (default 4, 1 = sequential, same results)
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
+python src/visuals.py --run <run_id> --revision <hash>              # ad visuals of a run, needs a GPU (Colab T4)
 ```
 
 ## Rules (from the course brief and team decisions)
@@ -113,7 +119,8 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
    generators marking every figure as hypothese (C07: done in prompts v0.3, a non-hypothesis figure may only restate the
    client's number), C04 personas. Runs before and after v0.3 are not comparable.
 2. Diffusion done: run `20261204-211348-f667a6` annotated by hand (baseline 18/18 in phototypes I–III; candidate
-   16/18 on target, both misses one step lighter). Next: `src/visuals.py` must always describe the target skin tone.
+   16/18 on target, both misses one step lighter). `src/visuals.py` written (always describes the target skin tone,
+   AI label); next: run it on Colab for the latest real run and check the skin tone of each visual by hand.
 3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.

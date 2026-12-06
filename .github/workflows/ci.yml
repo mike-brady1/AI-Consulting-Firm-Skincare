@@ -37,5 +37,8 @@ jobs:
       - name: Diffusion experiment plan (dry run, no GPU)
         run: python src/diffusion_experiment.py --dry-run
 
+      - name: Ad visuals plan for the latest real run (dry run, no GPU)
+        run: python src/visuals.py --dry-run
+
       - name: Safety checks (no secret, no .env, no mock results committed)
         run: python .github/scripts/safety_checks.py
