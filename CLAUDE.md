@@ -97,19 +97,22 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 ## C3 milestone (first GenAI proof) — required evidence
 
 - 8–10 frozen test cases with expected result and verification mode → `tests/cases.json` ✅
-- Minimal working generation chain (no full UI) → `src/pipeline.py` ✅ (only tested in mock mode so far)
-- Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ⏳ needs a real run
+- Minimal working generation chain (no full UI) → `src/pipeline.py` ✅ (real runs `20261204-221428-83a0bd`, `20261205-002827-cb1bf1`)
+- Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ✅ (report: run
+  `20261205-002827-cb1bf1`, 4 systems; filter results.csv on that run_id). Human review of the auditor ⏳
 - 1 reproducible incident + 1 fix hypothesis → diffusion skin-tone bias, section 5 of `docs/03_preuve_technique.md` ✅
 - README updated with paths to evidence and task owners ✅ owners named in README and `docs/plan_equipe.md`
 - Diffusion: 36 generations with seed, settings, time per output, quality comment ✅ (run `20261204-211348-f667a6`, annotated by hand)
 
 ## Next steps
 
-1. Real run of `run_eval.py` with API keys; fill the table in `docs/03_preuve_technique.md`.
+1. Real run done (`20261205-002827-cb1bf1`): mono_llm (Claude alone, same pipeline) ≥ candidate, so mixing providers is
+   not shown to help. Report section 6 lists the follow-ups: ≥ 3 repeated runs (variance), baselines on the same model,
+   generators marking every figure as hypothese (C07), C04 personas.
 2. Diffusion done: run `20261204-211348-f667a6` annotated by hand (baseline 18/18 in phototypes I–III; candidate
    16/18 on target, both misses one step lighter). Next: `src/visuals.py` must always describe the target skin tone.
-3. Human review of 3 auditor outputs.
+3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.
 5. Feed diffusion visuals to vision-capable persona agents.
-6. Build the Mini Netflix interface.
+6. Mini Netflix interface done (`ui/app.py`, Streamlit, `docs/demo.md`); merge step and vision personas still to do.
