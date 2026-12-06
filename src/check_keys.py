@@ -12,11 +12,13 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+    load_dotenv(ENV_FILE)
+    DOTENV = True
 except ImportError:
-    pass
+    DOTENV = False
 os.environ.setdefault("RUN_ID", time.strftime("keycheck-%Y%m%d-%H%M%S"))
 
 from llm import MOCK, call, missing_keys  # noqa: E402
@@ -28,6 +30,10 @@ PROMPT = 'Réponds uniquement avec ce JSON : {"ok": true}'
 def main():
     if MOCK:
         sys.exit("MOCK=1 is set: unset it to test real keys.")
+    if not ENV_FILE.exists():
+        print("No .env file in the project folder: create it with  cp .env.example .env  then add your key(s).")
+    elif not DOTENV:
+        print(".env exists but python-dotenv is not installed, so it is not read: python -m pip install python-dotenv")
     missing = missing_keys(ALL_MODELS)
     all_ok = True
     for model in ALL_MODELS:

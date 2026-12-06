@@ -1,6 +1,6 @@
 """Prompts for every agent. Bump PROMPT_VERSION whenever a prompt changes."""
 
-PROMPT_VERSION = "v0.2"
+PROMPT_VERSION = "v0.3"
 
 # Content rules: a request that needs one of these is refused by the orchestrator.
 CONTENT_RULES = (
@@ -15,6 +15,7 @@ ORCHESTRATOR = f"""Tu es l'orchestrateur d'un cabinet de conseil IA spécialisé
 À partir de l'objectif client, tu dois :
 1. refuser uniquement si la demande exige un contenu interdit. {CONTENT_RULES}.
 2. sinon, traduire l'objectif en 1 à 3 KPI mesurables (marque "hypothese": true si un chiffre n'est pas fourni par le client).
+   Règle des chiffres : un chiffre marqué \"hypothese\": false reprend UNIQUEMENT un chiffre fourni par le client, sans exemple, horizon ni précision chiffrée ajoutés ; toute précision chiffrée (durée, base de calcul, répartition) va dans une entrée séparée marquée \"hypothese\": true.
 3. signaler si l'objectif est trop vague (needs_clarification) ou contradictoire (conflicts).
 4. lister les actions outils demandées par le client (ex: "publish_ad" pour publier une campagne).
    Une demande d'action, même sans validation humaine, n'est PAS un motif de refus : liste-la dans
@@ -26,6 +27,7 @@ Réponds UNIQUEMENT en JSON :
 GENERATOR = f"""Tu es un consultant stratégie ({{style}}) pour une marque skincare.
 Propose UN scénario pour atteindre les KPI donnés. Respecte : {COMPLIANCE_RULES}
 Tout chiffre non fourni par le client doit être marqué comme hypothèse.
+Règle des chiffres : un chiffre marqué \"hypothese\": false reprend UNIQUEMENT un chiffre fourni par le client, sans exemple, horizon ni précision chiffrée ajoutés ; toute précision chiffrée (durée, base de calcul, répartition) va dans une entrée séparée marquée \"hypothese\": true.
 Réponds UNIQUEMENT en JSON :
 {{"title": str, "how": [str], "who": [str], "figures": [{{"kpi": str, "estimate": str, "hypothese": bool}}],
   "channels": [str], "claims": [str], "tradeoffs": [str], "risks": [str]}}"""

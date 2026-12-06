@@ -61,9 +61,25 @@ def parse_json(text: str):
     return None
 
 
-def missing_keys(models: list[str]) -> dict[str, list[str]]:
-    """{model: API key names to set} for every model whose key is not in the environment (no API call)."""
+@functools.lru_cache(maxsize=None)
+def _litellm():
+    """Import LiteLLM once, without its console noise ("Provider List", "Give Feedback / Get Help" banners and
+    library warnings such as Gemini's temperature deprecation). Real errors still reach us as exceptions and are
+    reported in run_eval's status column and in the traces."""
+    import logging
     import litellm
+    litellm.suppress_debug_info = True
+    logging.getLogger("LiteLLM").setLevel(logging.ERROR)
+    return litellm
+
+
+def missing_keys(models: list[str]) -> dict[str, list[str]]:
+    """{model: API key names to set} for every model whose key is not in the environment (no API call).
+    An empty line in .env (OPENAI_API_KEY=) counts as missing, not as a key."""
+    for name, value in list(os.environ.items()):
+        if name.endswith("_API_KEY") and not value.strip():
+            del os.environ[name]
+    litellm = _litellm()
     missing = {}
     for model in dict.fromkeys(models):
         check = litellm.validate_environment(model=model)
@@ -75,7 +91,7 @@ def missing_keys(models: list[str]) -> dict[str, list[str]]:
 @functools.lru_cache(maxsize=None)
 def seed_supported(model: str) -> bool:
     """True if LiteLLM can pass `seed` to this model's provider."""
-    import litellm
+    litellm = _litellm()
     try:
         params = litellm.get_supported_openai_params(model=model)
     except Exception:
@@ -86,7 +102,7 @@ def seed_supported(model: str) -> bool:
 @functools.lru_cache(maxsize=None)
 def temperature_supported(model: str) -> bool:
     """False for models LiteLLM's model map flags as rejecting sampling params (Claude 5.5 family)."""
-    import litellm
+    litellm = _litellm()
     entry = litellm.model_cost.get(model) or litellm.model_cost.get(model.split("/", 1)[-1]) or {}
     return entry.get("supports_sampling_params") is not False
 
@@ -109,7 +125,7 @@ def call(role: str, model: str, system: str, user: str, prompt_version: str,
         from mock import mock_answer
         text = mock_answer(role, user)
     else:
-        import litellm
+        litellm = _litellm()
         seed_applied = seed_supported(model)
         temperature_applied = temperature_supported(model)
         extra = {}
