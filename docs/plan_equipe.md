@@ -81,6 +81,9 @@ Trois étapes, à caler sur les dates du cours :
 **Étape 2**
 - `src/visuals.py` : un visuel par scénario retenu, avec la correction de teinte, enregistré sous
   `experiments/visuals/<run_id>/<case_id>_<n>.png`, avec la mention « image générée par IA » (règle d'Arthur).
+  Script écrit (teinte toujours décrite, phototypes répartis de I à VI, bandeau et métadonnées PNG, refus des
+  prompts avant / après) ; reste à l'exécuter sur Colab pour la dernière vraie exécution et à contrôler la teinte
+  de chaque visuel à la main (colonnes de `visuals.csv`).
 - Personas « vision » : option pour que les personas voient le visuel en plus du texte (modèle OpenAI qui lit les
   images) ; mesurer si l'intention d'achat change avec ou sans image.
 - *Fini quand* : visuels générés pour une vraie exécution ; écart avec / sans image *mesuré* et documenté.
