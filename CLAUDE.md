@@ -108,7 +108,8 @@ python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GP
 
 1. Real run done (`20261205-002827-cb1bf1`): mono_llm (Claude alone, same pipeline) ≥ candidate, so mixing providers is
    not shown to help. Report section 6 lists the follow-ups: ≥ 3 repeated runs (variance), baselines on the same model,
-   generators marking every figure as hypothese (C07), C04 personas.
+   generators marking every figure as hypothese (C07: done in prompts v0.3, a non-hypothesis figure may only restate the
+   client's number), C04 personas. Runs before and after v0.3 are not comparable.
 2. Diffusion done: run `20261204-211348-f667a6` annotated by hand (baseline 18/18 in phototypes I–III; candidate
    16/18 on target, both misses one step lighter). Next: `src/visuals.py` must always describe the target skin tone.
 3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
