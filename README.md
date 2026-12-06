@@ -83,6 +83,13 @@ des cas avec 14 à 25 appels au lieu de 90 ; le bandit fait aussi bien ou un peu
 l'économie vient de l'arrêt anticipé. Résultat réel : *encore hypothétique* jusqu'au rejeu sur une vraie exécution.
 Pour régénérer la base de clients : `python src/make_personas.py --n 30 --seed 2026`.
 
+## Intégration continue
+
+À chaque pull request et sur `main`, GitHub Actions (`.github/workflows/ci.yml`) lance des vérifications **hors ligne**
+(aucune clé API, aucun appel payant, pas de GPU) : compilation, tests du bandit, exécution `MOCK=1` des 4 systèmes,
+plan de l'expérience diffusion (`--dry-run`) et contrôles de sécurité (`.github/scripts/safety_checks.py` : aucun
+`.env` ni clé API commités, aucune ligne `MOCK=1` dans `experiments/results.csv`).
+
 ## Fournisseurs et clés API
 
 Quatre fournisseurs, un compte (et une clé) par fournisseur : les crédits s'achètent par fournisseur, pas par modèle.
