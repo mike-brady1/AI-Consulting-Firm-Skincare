@@ -67,6 +67,11 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
   par IA" band + PNG metadata (docs/conformite.md R1), before/after prompts refused (R2) →
   `experiments/visuals/<run_id>/<case_id>_<n>.png` + `visuals.csv` (manual skin-tone columns). `--dry-run` needs no GPU;
   `MOCK=1` writes placeholders under `experiments/mock/visuals/`
+- `src/vision_personas.py` — paired experiment on a run's visuals: each persona rates the same scenario without and
+  with the image (same model, temperature, seed; `prompts.PERSONA_VISION`, own `VISION_PROMPT_VERSION`) → paired
+  difference with a 95% bootstrap interval, by case and by persona/visual phototype gap →
+  `experiments/vision_personas/<source_run_id>/<run_id>.csv` + `_summary.json`. `llm.call(images=[...])` sends images
+  (low detail). Simulated reactions, not market evidence
 - `tests/cases.json` — 10 frozen test cases (normal, limit, error, refusal, refused tool action). **Don't edit frozen cases**; add new ones with new ids
 - `data/personas.json` — 30 synthetic personas (encore hypothétique), each with a separate `phototype` field (I–VI)
 - `docs/03_preuve_technique.md` — C3 report template (French)
@@ -83,6 +88,7 @@ MOCK=1 python src/run_eval.py      # plumbing test only; writes to experiments/m
 python src/run_eval.py             # real run; --workers N cases in parallel (default 4, 1 = sequential, same results)
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
 python src/visuals.py --run <run_id> --revision <hash>              # ad visuals of a run, needs a GPU (Colab T4)
+python src/vision_personas.py --run <run_id>                        # personas with / without the visual (OpenAI key)
 ```
 
 ## Rules (from the course brief and team decisions)
@@ -124,5 +130,6 @@ python src/visuals.py --run <run_id> --revision <hash>              # ad visuals
 3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.
-5. Feed diffusion visuals to vision-capable persona agents.
+5. Vision personas: `src/vision_personas.py` written; run it on `20261205-002827-cb1bf1` once its visuals (PR #22)
+   are on main, and report the paired difference in the report.
 6. Mini Netflix interface done (`ui/app.py`, Streamlit, `docs/demo.md`); merge step and vision personas still to do.

@@ -86,6 +86,9 @@ Trois étapes, à caler sur les dates du cours :
   de chaque visuel à la main (colonnes de `visuals.csv`).
 - Personas « vision » : option pour que les personas voient le visuel en plus du texte (modèle OpenAI qui lit les
   images) ; mesurer si l'intention d'achat change avec ou sans image.
+  Script écrit (`src/vision_personas.py`) : chaque persona note le même scénario sans puis avec le visuel (même
+  modèle, même température, même seed) ; écart apparié avec intervalle à 95 %, par cas et selon l'écart entre le
+  phototype du persona et celui du visuel. Reste à l'exécuter sur `20261205-002827-cb1bf1` (480 appels).
 - *Fini quand* : visuels générés pour une vraie exécution ; écart avec / sans image *mesuré* et documenté.
 
 **Étape 3**
