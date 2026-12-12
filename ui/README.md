@@ -13,7 +13,7 @@ Optionnel, sans clé API : `MOCK=1 python src/run_eval.py` crée une exécution 
 |---|---|---|
 | **Votre objectif** | Le client saisit son objectif et lance l'analyse : la chaîne tourne **en direct** (orchestrateur, 3 générateurs, auditeur, clients simulés, sélection), l'écran suit chaque étape, puis affiche la rangée de scénarios et « Comment la chaîne a obtenu ce résultat ». Deux modes : analyse réelle (4 clés API dans `.env`, ≈ 2 à 3 min, ≈ 0,07 $) ou mode test MOCK (sans clé, réponses factices). Les demandes précédentes restent consultables. | lance `ui/run_objective.py` → `experiments/live/` (ou `experiments/mock/live/`), ignorés par git |
 | **Exemples (jeu de test)** | Choisir un des 10 cas de test (ou tous) : une rangée par objectif ; une carte par scénario (comment, qui, chiffres, score, conformité) ; couronne sur le meilleur scénario **conforme** ; **visuel publicitaire** en haut de la carte quand il existe, avec le contrôle de teinte ; « Voir le détail » : scores étiquetés, plan complet, réactions des clients simulés par phototype et par âge, problèmes de conformité, onglet « Visuel » (phototype visé et vu, modèle, seed, prompt) ; pour un exemple choisi : « Comment la chaîne a obtenu ce résultat » (KPI fixés, contradictions, avis demandés, garde-fou, coût) et « Essayer cet objectif en direct » | `experiments/outputs/<run_id>.json` (vraies exécutions, en premier), `experiments/mock/outputs/` (MOCK), `ui/demo_run.json` (démo fictive), `tests/cases.json`, `data/personas.json`, `experiments/visuals/<run_id>/visuals.csv` (visuels d'Erminio, `src/visuals.py`) |
-| **Biais des visuels** | Expérience diffusion : teintes de peau observées avec et sans teinte décrite dans le prompt, et les 36 images côte à côte, seed par seed | `experiments/diffusion_results.csv`, `experiments/diffusion/<run_id>/` |
+| **Biais des visuels** | Expérience diffusion : teintes de peau observées avec et sans teinte décrite dans le prompt, et les 36 images, phototype par phototype, en deux panneaux bien séparés (gris : sans consigne ; terracotta : teinte décrite, avec le nombre de conformes), même seed de part et d'autre | `experiments/diffusion_results.csv`, `experiments/diffusion/<run_id>/` |
 
 Systèmes comparables : notre chaîne multi-LLM, la même chaîne avec un seul LLM (`mono_llm`), best-of-N, référence simple.
 
@@ -50,4 +50,4 @@ rappelle de ne pas saisir de données personnelles, puisqu'il est envoyé à qua
 - Un scénario non conforme n'est jamais couronné ; si aucun ne l'est, l'objectif n'a pas de recommandation.
 
 Captures : `ui/captures/` (vraie exécution `20261205-002827-cb1bf1`) : `accueil.png`, `cartes.png`, `detail.png`,
-`visuel.png`, `biais.png`, `garde-fou.png`, `objectif.png`, `fonctionnement.png`.
+`visuel.png`, `biais.png`, `biais-images.png`, `garde-fou.png`, `objectif.png`, `fonctionnement.png`.

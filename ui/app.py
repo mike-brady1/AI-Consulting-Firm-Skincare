@@ -294,23 +294,33 @@ def render_bias_page():
                 for t in theme.PHOTOTYPE_COLORS))
 
     st.markdown("<h3 style='margin-top:1.4rem'>Les images, phototype par phototype</h3>", unsafe_allow_html=True)
-    st.caption(f"{IMAGE_NOTE} · à gauche sans consigne de teinte, à droite avec la teinte visée décrite · même seed de part et d'autre")
+    md('<div class="pair-legend"><span class="side-pill base">Sans consigne de teinte</span><span class="arrow">→</span>'
+       '<span class="side-pill cand">Teinte visée décrite dans le prompt</span>'
+       f'<span class="legend-note">même modèle, même seed de part et d\'autre · {esc(IMAGE_NOTE)}</span></div>')
+
+    def figure(r) -> str:
+        seen = r["skin_tone_observed_manual"] or "?"
+        mark = ""
+        if r["variant"] == "candidate":
+            mark = " ✓" if r["skin_tone_ok_manual"] == "oui" else " ✗"
+        img = (f'<img src="{image_data_uri(str(r["image_path"]), 280)}" alt="{esc(IMAGE_NOTE)}">'
+               if r["image_path"].exists() else "")
+        return (f'<figure>{img}<figcaption><b>vu {esc(seen)}{mark}</b> · seed {esc(r["seed"])}'
+                f'<br>{esc(IMAGE_NOTE)}</figcaption></figure>')
+
     for t, color in theme.PHOTOTYPE_COLORS.items():
         pair_b = [r for r in base if r["pair_phototype"] == t]
         pair_c = [r for r in cand if r["pair_phototype"] == t]
+        ok = sum(r["skin_tone_ok_manual"] == "oui" for r in pair_c)
         md(f'<div class="rail-head"><span class="tag"><span class="swatch" style="display:inline-block;width:12px;'
-           f'height:12px;vertical-align:-1px;background:{color}"></span> Phototype visé : {t}</span></div>')
-        cols = st.columns(6, gap="small")
-        for col, r in zip(cols, pair_b + pair_c):
-            seen = r["skin_tone_observed_manual"] or "?"
-            if r["variant"] == "baseline":
-                cap = f"Sans consigne · vu {seen}"
-            else:
-                cap = f"Teinte décrite · vu {seen} " + ("✓" if r["skin_tone_ok_manual"] == "oui" else "✗")
-            with col:
-                if r["image_path"].exists():
-                    st.image(str(r["image_path"]), use_container_width=True)
-                st.caption(f"{cap} · seed {r['seed']} · {IMAGE_NOTE}")
+           f'height:12px;vertical-align:-1px;background:{color}"></span> Phototype visé : {t}</span></div>'
+           f'<div class="pair">'
+           f'<div class="side base"><div class="side-title">Sans consigne de teinte</div>'
+           f'<div class="imgs">{"".join(figure(r) for r in pair_b)}</div></div>'
+           f'<div class="vs">→</div>'
+           f'<div class="side cand"><div class="side-title">Teinte décrite : phototype {t} · {ok}/{len(pair_c)} conformes</div>'
+           f'<div class="imgs">{"".join(figure(r) for r in pair_c)}</div></div>'
+           f'</div>')
 
 
 # ---------- Une rangée (un objectif) et « comment on a obtenu ce résultat » ----------
