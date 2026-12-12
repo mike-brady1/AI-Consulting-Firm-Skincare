@@ -123,6 +123,13 @@ hésitation entre deux phototypes voisins notée pour 10 images de la baseline e
   annotateur pour mesurer l'accord ; à terme, LoRA entraîné sur un jeu d'images équilibré par phototype. Un prompt
   négatif n'est pas une piste avec SDXL-Turbo, qui tourne sans guidance (guidance 0.0) et ne l'utilise pas.
   Conséquence pour l'étape 2 : `src/visuals.py` doit toujours décrire la teinte de peau visée.
+- **Correction appliquée aux visuels publicitaires :** `src/visuals.py` décrit toujours la teinte visée, avec la même
+  formulation que l'expérience, et répartit les phototypes de I à VI. Sur le run `20261205-002827-cb1bf1`, il a produit
+  un visuel par scénario gagnant (8 cas non refusés) : **8/8 conformes au phototype visé** *(mesuré, contrôle à la main
+  par un seul annotateur, une image par phototype ou presque : I ×2, II ×2, III à VI ×1)*. Chaque image porte le
+  bandeau « Image générée par IA » et l'indication dans ses métadonnées PNG (`docs/conformite.md`, R1) ; les prompts
+  « avant / après » sont refusés (R2). Fichiers : `experiments/visuals/20261205-002827-cb1bf1/` et `visuals.csv`.
+  C'est cohérent avec les 16/18 de l'expérience, mais l'échantillon est trop petit pour en tirer un taux.
 
 Autres risques à surveiller : auditeur LLM complaisant ou biaisé ; personas trop positifs ; chiffres de marché inventés (cas C07).
 
@@ -146,8 +153,9 @@ Justifiée uniquement par les tableaux de la section 4 (une exécution réelle, 
    température ni seed ; (b) donner aux baselines le même modèle que le mono-fournisseur, pour séparer l'effet de
    l'orchestration de celui du modèle ; (c) faire marquer chaque chiffre « hypothèse » par les générateurs (échec C07,
    règle R5) ; (d) pour C04, revoir les scénarios ou les personas : aucun scénario n'atteint 6/10 d'intention simulée.
-4. **Diffusion :** biais confirmé (0/18 peau foncée sans consigne), correction efficace (16/18). Décrire la teinte visée
-   dans chaque prompt de `src/visuals.py` ; plus de seeds et un second annotateur avant de chiffrer la correction.
+4. **Diffusion :** biais confirmé (0/18 peau foncée sans consigne), correction efficace (16/18), appliquée aux visuels
+   publicitaires de `src/visuals.py` : 8/8 conformes sur le run `20261205-002827-cb1bf1` (petit échantillon, un seul
+   annotateur). Plus de seeds et un second annotateur avant de chiffrer la correction.
 5. **Avant l'étape 2 :** relecture humaine des sorties de l'auditeur (taux d'accord), exécution exhaustive et rejeu du
    bandit. Tant qu'ils manquent, les scores KPI restent ceux d'un juge LLM non vérifié.
 
@@ -155,7 +163,7 @@ Justifiée uniquement par les tableaux de la section 4 (une exécution réelle, 
 
 | Question | Oui / non |
 |---|---|
-| Le modèle génère-t-il réellement quelque chose ? | oui — exécution réelle `20261205-002827-cb1bf1` (10 cas × 4 systèmes) et 36 images de diffusion |
+| Le modèle génère-t-il réellement quelque chose ? | oui — exécution réelle `20261205-002827-cb1bf1` (10 cas × 4 systèmes) 36 images de diffusion et 8 visuels publicitaires |
 | A-t-on une baseline testée sur les mêmes entrées ? | oui — baseline simple, best-of-N et mono-fournisseur, mêmes 10 cas, même auditeur, mêmes KPI |
 | Le jeu de test comprend-il un cas d'échec ou d'abstention ? | oui (C05–C10) |
 | Une autre personne pourrait-elle reproduire ce résultat ? | en partie — commandes, prompts `v0.2`, cas gelés, traces et versions sont dans le dépôt ; les LLM ne sont pas déterministes (Claude Sonnet 5.5 sans température ni seed), donc les chiffres peuvent varier d'une exécution à l'autre ; la diffusion est reproductible (seeds et révision du modèle notées) |
@@ -177,6 +185,7 @@ Justifiée uniquement par les tableaux de la section 4 (une exécution réelle, 
   SU.VI.MAX). Les personas restent *encore hypothétiques* tant que chaque attribut n'est pas ancré.
 - Cas de test : `tests/cases.json` (10 cas gelés, écrits par l'équipe).
 - Résultats : `experiments/results.csv`, `experiments/outputs/`, `experiments/traces/` (LLM) ;
+  `experiments/visuals/20261205-002827-cb1bf1/` (visuels publicitaires, contrôle de teinte à la main) ;
   `experiments/diffusion_results.csv` et `experiments/diffusion/` (diffusion, annotation humaine).
 
 **Modèles et licences**
