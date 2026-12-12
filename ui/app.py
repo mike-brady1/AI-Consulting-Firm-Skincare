@@ -9,7 +9,9 @@ Organisation :
     ui/data.py   -> lecture des JSON de la chaîne (le format)
     ui/app.py    -> la mise en page (ce fichier)
 """
+import base64
 import html
+import io
 from statistics import mean
 
 import streamlit as st
@@ -35,6 +37,7 @@ MODES = {
 # Mentions imposées par docs/conformite.md (R3, R4).
 AI_NOTE = "Recommandation générée par IA — à valider par un humain avant toute utilisation"
 PERSONA_NOTE = "Client simulé — ce n'est pas un vrai client"
+IMAGE_NOTE = "Image générée par IA"  # règle R1
 LABEL_CLASS = {"encore hypothétique": "hyp", "objectif du client": "hyp", "non étiqueté": "hyp warn"}
 
 
@@ -83,6 +86,38 @@ def bullets(items, limit=3) -> str:
 
 # ---------- Cartes ----------
 
+@st.cache_data(show_spinner=False)
+def image_data_uri(path: str, width: int = 480) -> str:
+    """Image allégée (JPEG) pour l'insérer dans une carte HTML. Le bandeau « Image générée par IA » en fait partie."""
+    from PIL import Image
+
+    img = Image.open(path).convert("RGB")
+    if img.width > width:
+        img = img.resize((width, round(img.height * width / img.width)))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def tone_label(v: dict) -> tuple[str, str]:
+    """(texte, classe CSS) du contrôle de teinte fait à la main par Erminio."""
+    if v["mock"]:
+        return "Image factice (MOCK)", "soft"
+    if v["ok"] == "oui":
+        return f"Teinte vérifiée ✓ · phototype {v['target']}", "ok"
+    if v["ok"] == "non":
+        return f"Teinte non conforme · visé {v['target']}, vu {v['observed'] or '?'}", "ko"
+    return f"Teinte à vérifier · phototype visé {v['target']}", "soft"
+
+
+def visual_html(v: dict | None) -> str:
+    if not v:
+        return ""
+    text, cls = tone_label(v)
+    return (f'<div class="visual"><img src="{image_data_uri(str(v["path"]))}" alt="{esc(IMAGE_NOTE)}">'
+            f'<span class="chip {cls} tone">{esc(text)}</span></div>')
+
+
 def card_html(s: dict) -> str:
     top, bottom = theme.STYLE_GRADIENTS.get(s["style"], theme.DEFAULT_GRADIENT)
     crown = '<div class="crown">👑 Recommandé</div>' if s["is_winner"] else ""
@@ -93,6 +128,7 @@ def card_html(s: dict) -> str:
              else f'<span class="chip score">KPI {fmt(s["kpi"])}/10</span>')
     return f"""
 <div class="card {'winner' if s['is_winner'] else ''}">
+  {visual_html(s.get('visual'))}
   <div class="poster" style="background: linear-gradient(135deg, {top}, {bottom});">
     {crown}
     <div class="style">{esc(s['style'])} · {esc(provider(s['generator']))}</div>
@@ -157,7 +193,24 @@ def show_detail(s: dict, case: dict):
         md(tile(k, v, tag), col)
     st.caption(AI_NOTE)
 
-    plan, people, comp = st.tabs(["Le plan", "Clients simulés", "Conformité"])
+    v = s.get("visual")
+    names = ["Le plan", "Clients simulés", "Conformité"] + (["Visuel"] if v else [])
+    tabs = st.tabs(names)
+    plan, people, comp = tabs[:3]
+    if v:
+        with tabs[3]:
+            left, right = st.columns([2, 3])
+            with left:
+                st.image(str(v["path"]), width=340)
+            with right:
+                text, cls = tone_label(v)
+                md(f'<span class="chip {cls}">{esc(text)}</span>')
+                st.markdown(f"**Phototype visé** : {v['target']} · **vu** (contrôle à la main) : {v['observed'] or '—'}")
+                st.markdown(f"**Modèle** : `{v['model']}` · **seed** : {v['seed']}")
+                st.markdown("**Prompt**")
+                st.caption(v["prompt"])
+                st.caption(f"{IMAGE_NOTE} — la teinte visée est toujours décrite dans le prompt (correction issue de "
+                           "l'expérience « Biais des visuels »). Aucun visuel avant / après.")
     with plan:
         left, right = st.columns(2)
         with left:
@@ -199,7 +252,6 @@ def show_detail(s: dict, case: dict):
 
 # ---------- Vue « Biais des visuels » (expérience diffusion d'Erminio) ----------
 
-IMAGE_NOTE = "Image générée par IA"  # règle R1 de docs/conformite.md
 
 
 def render_bias_page():

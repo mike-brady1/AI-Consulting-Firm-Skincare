@@ -10,7 +10,8 @@ Format normalisé :
              "no_compliant": aucun scénario conforme, donc aucune recommandation}
     scen  = {"title", "how", "who", "figures": [{"kpi", "estimate", "label"}], "channels", "claims", "tradeoffs", "risks",
              "generator", "style", "kpi", "persona_avg", "combined", "compliant", "issues",
-             "intents": {persona_id: note sur 10}, "is_winner"}
+             "intents": {persona_id: note sur 10}, "is_winner",
+             "visual": None ou {"path", "target", "observed", "ok", "model", "seed", "prompt", "mock"}}
 """
 import csv
 import json
@@ -62,6 +63,37 @@ def load_personas() -> dict:
         band = "18-25 ans" if age <= 25 else "26-35 ans" if age <= 35 else "36-50 ans" if age <= 50 else "51 ans et +"
         out[p["id"]] = {"label": p.get("label", p["id"]), "age": age,
                         "phototype": p.get("phototype") or (m.group(1) if m else "?"), "age_band": band}
+    return out
+
+
+VISUAL_DIRS = [ROOT / "experiments" / "visuals", ROOT / "experiments" / "mock" / "visuals"]
+
+
+def load_visuals(run_id: str) -> dict:
+    """Visuels publicitaires d'une exécution (src/visuals.py, Erminio), par (cas, titre du scénario, générateur).
+
+    Lit experiments/visuals/<run_id>/visuals.csv (vrais visuels) et, pour une exécution MOCK, les images factices de
+    experiments/mock/visuals/*/visuals.csv dont source_run_id est cette exécution.
+    """
+    out = {}
+    for base in VISUAL_DIRS:
+        for path in sorted(base.glob("*/visuals.csv")):
+            for r in csv.DictReader(path.open(encoding="utf-8")):
+                if r.get("source_run_id") != run_id:
+                    continue
+                image = ROOT / r["image"]
+                if not image.exists():
+                    image = path.parent / Path(r["image"]).name
+                if not image.exists():
+                    continue
+                out[(r["case_id"], r["scenario_title"], r["generator"])] = {
+                    "path": image,
+                    "target": r.get("fitzpatrick_target", ""),
+                    "observed": r.get("skin_tone_observed_manual", ""),
+                    "ok": r.get("skin_tone_ok_manual", ""),      # « oui », « non » ou vide (pas encore contrôlé)
+                    "model": r.get("model", ""), "seed": r.get("seed", ""), "prompt": r.get("prompt", ""),
+                    "mock": "mock" in path.parts,
+                }
     return out
 
 
@@ -144,6 +176,10 @@ def load_run(path: Path) -> dict:
             "blocked_tools": [t.get("tool", "") for t in out.get("tool_results") or [] if t.get("status") == "refused"],
         })
     cases.sort(key=lambda c: c["id"])
+    visuals = load_visuals(meta.get("run_id", Path(path).stem))
+    for c in cases:
+        for sc in c["scenarios"]:
+            sc["visual"] = visuals.get((c["id"], sc["title"], sc["generator"]))
     return {"run_id": meta.get("run_id", Path(path).stem), "mode": meta.get("mode", "real"),
             "note": meta.get("note", ""), "cases": cases}
 
