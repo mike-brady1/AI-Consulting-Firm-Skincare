@@ -128,7 +128,6 @@ def card_html(s: dict) -> str:
     top, bottom = theme.STYLE_GRADIENTS.get(s["style"], theme.DEFAULT_GRADIENT)
     crown = '<div class="crown">👑 Recommandé</div>' if s["is_winner"] else ""
     comp = '<span class="chip ok">Conforme</span>' if s["compliant"] else '<span class="chip ko">Non conforme</span>'
-    figs = "".join(figure_html(f, 45) for f in s["figures"][:3]) or "—"
     # Sans clients simulés (référence simple), pas de score combiné : on montre le score de l'auditeur.
     score = (f'<span class="chip score">Score {fmt(s["combined"])}/10</span>' if s["combined"] is not None
              else f'<span class="chip score">KPI {fmt(s["kpi"])}/10</span>')
@@ -141,10 +140,7 @@ def card_html(s: dict) -> str:
     <div class="title">{esc(s['title'])}</div>
   </div>
   <div class="card-body">
-    <div class="label">Comment</div>{bullets(s['how'])}
-    <div class="label">Qui</div>{bullets(s['who'], 2)}
-    <div class="label">Chiffres</div><div>{figs}</div>
-    <div class="scores">
+    <div class="scores" style="margin-top:0">
       {score}{comp}
       <span class="chip soft">Intention simulée {fmt(s['persona_avg'])}/10</span>
     </div>
