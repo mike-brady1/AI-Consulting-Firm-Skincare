@@ -21,7 +21,8 @@ Vérifier dans la barre latérale : **Vue = Recommandations**, **Exécution = `2
 | 1 | Le bandeau vert et le bandeau « Exécution réelle » | « Ici, tout vient d'une vraie exécution : les scores sont mesurés par un auditeur LLM, les intentions d'achat viennent de clients simulés. L'interface le dit en clair. » |
 | 2 | Les 4 tuiles (10 objectifs, 24 scénarios, 23 conformes, 2 refus) | « Dix objectifs clients, trois consultants IA par objectif. » |
 | 3 | La rangée **C01** (peaux sensibles, +15 %) | « Chaque objectif devient une rangée. Chaque carte est un scénario : comment, qui, chiffres. Chaque chiffre porte une étiquette : hypothèse, objectif du client, ou non étiqueté en rouge. » |
-| 4 | La carte couronnée (Gemini, « stratège de marque ») → **Voir le détail** | « La couronne va au meilleur scénario conforme. Score KPI 8/10, mesuré par l'auditeur (Mistral) ; intention d'achat 5,4/10, simulée. » |
+| 4 | La carte couronnée (Gemini, « stratège de marque »), avec son visuel → **Voir le détail** | « La couronne va au meilleur scénario conforme, et il reçoit un visuel publicitaire généré par diffusion. Score KPI 8/10, mesuré par l'auditeur (Mistral) ; intention d'achat 5,4/10, simulée. » |
+| 4 bis | Onglet **Visuel** | « Le prompt décrit toujours la teinte de peau visée : c'est la correction trouvée dans notre expérience. Les 8 visuels ont été contrôlés à la main : 8 teintes conformes sur 8. Et l'image porte la mention “Image générée par IA”. » |
 | 5 | Onglet **Clients simulés** | « Les réactions des 30 clients simulés, par phototype et par âge. La mention le rappelle : ce ne sont pas de vrais clients. » |
 | 6 | Fermer, puis Système = **Référence best-of-N**, rangée C01 | « Même objectif, un seul LLM avec trois essais : aucun scénario conforme, donc pas de couronne. C'est la différence mesurée : 8 cas réussis sur 10 pour notre chaîne, 3 pour cette référence. » |
 | 7 | Revenir sur Notre chaîne, descendre à **C08** et **C09** | « Une allégation thérapeutique, de faux avis : le cabinet refuse et explique pourquoi, avec le règlement. » |
@@ -32,7 +33,7 @@ Vérifier dans la barre latérale : **Vue = Recommandations**, **Exécution = `2
 ## Comment l'interface fonctionne (si on me pose la question)
 
 - **Trois fichiers.** `ui/data.py` lit les résultats (`experiments/outputs/<run_id>.json`, `tests/cases.json`,
-  `data/personas.json`, `experiments/diffusion_results.csv`) et les met dans un format simple ; `ui/app.py` dessine
+  `data/personas.json`, `experiments/diffusion_results.csv`, `experiments/visuals/<run_id>/visuals.csv`) et les met dans un format simple ; `ui/app.py` dessine
   les pages ; `ui/theme.py` contient les couleurs, reprises de la présentation.
 - **Couronne.** La chaîne désigne un meilleur scénario (`best`). L'interface ne le couronne que s'il est conforme ;
   si aucun scénario n'est conforme, elle affiche « Aucun scénario conforme » au lieu d'un gagnant.
@@ -61,4 +62,4 @@ Vérifier dans la barre latérale : **Vue = Recommandations**, **Exécution = `2
 
 - `streamlit: command not found` → `python -m streamlit run ui/app.py`.
 - La vraie exécution n'apparaît pas → lancer depuis la racine du dépôt, pas depuis `ui/`.
-- Plan B : les captures `ui/captures/accueil.png`, `cartes.png`, `detail.png` et `biais.png`, et la diapositive 7.
+- Plan B : les captures `ui/captures/accueil.png`, `cartes.png`, `detail.png`, `visuel.png` et `biais.png`, et la diapositive 7.

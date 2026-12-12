@@ -90,6 +90,9 @@ h1, h2, h3, .serif {{ font-family: '{FONT_TITLE}', Georgia, serif !important; fo
 }}
 .card:hover {{ transform: translateY(-4px); box-shadow: 0 14px 34px rgba(27,43,42,.12); }}
 .card.winner {{ border: 2px solid {p['gold']}; }}
+.visual {{ position: relative; background: {p['bg']}; }}
+.visual img {{ display: block; width: 100%; height: auto; }}
+.visual .tone {{ position: absolute; left: .7rem; top: .7rem; box-shadow: 0 2px 8px rgba(0,0,0,.12); }}
 .poster {{ padding: 1.1rem 1.2rem 1rem 1.2rem; min-height: 120px; position: relative; }}
 .poster .style {{ font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: {p['ink']}; opacity: .65; }}
 .poster .title {{ font-family: '{FONT_TITLE}', Georgia, serif; font-size: 1.2rem; font-weight: 600; line-height: 1.2; margin-top: .35rem; }}
