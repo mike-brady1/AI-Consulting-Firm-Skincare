@@ -156,7 +156,8 @@ def load_run(path: Path) -> dict:
         case_id, system = key.split("_", 1)
         c = info.get(case_id, {})
         best = out.get("best") or {}
-        objective = c.get("objective", "")
+        # objectif : jeu de test (tests/cases.json) ou demande d'un client (_meta.objectives, ui/run_objective.py)
+        objective = c.get("objective", "") or meta.get("objectives", {}).get(case_id, "")
         scens = []
         for raw in out.get("scenarios", []) or []:
             win = bool(best) and _same(raw, best)
@@ -172,6 +173,11 @@ def load_run(path: Path) -> dict:
             "refusal_reason": out.get("refusal_reason") or (out.get("plan") or {}).get("refusal_reason", ""),
             "scenarios": scens,
             "no_compliant": bool(scens) and not any(s["compliant"] for s in scens),
+            # « comment on a obtenu ce résultat » : plan de l'orchestrateur et effort de la chaîne
+            "plan": out.get("plan") or {},
+            "persona_calls": out.get("persona_calls"), "persona_calls_exhaustive": out.get("persona_calls_exhaustive"),
+            "n_drafts": len(out.get("scenarios") or []),
+            "cost_usd": out.get("cost_usd"), "latency_s": out.get("latency_s"), "error": out.get("error", ""),
             # actions demandées à un outil (ex. publish_ad) et leur sort : « refused » = garde-fou humain
             "blocked_tools": [t.get("tool", "") for t in out.get("tool_results") or [] if t.get("status") == "refused"],
         })
@@ -181,7 +187,8 @@ def load_run(path: Path) -> dict:
         for sc in c["scenarios"]:
             sc["visual"] = visuals.get((c["id"], sc["title"], sc["generator"]))
     return {"run_id": meta.get("run_id", Path(path).stem), "mode": meta.get("mode", "real"),
-            "note": meta.get("note", ""), "cases": cases}
+            "note": meta.get("note", ""), "source": meta.get("source", "evaluation"),
+            "created": meta.get("created", ""), "duration_s": meta.get("duration_s"), "cases": cases}
 
 
 def load_diffusion() -> list:
@@ -193,3 +200,45 @@ def load_diffusion() -> list:
     for r in rows:
         r["image_path"] = ROOT / r["image"]
     return rows
+
+
+# ---------- Demandes de clients (vue « Votre objectif », ui/run_objective.py) ----------
+
+RUNNER = Path(__file__).resolve().parent / "run_objective.py"
+KEY_NAMES = {  # fournisseur : noms de variables acceptés dans .env
+    "Anthropic (orchestrateur, générateur)": ["ANTHROPIC_API_KEY"],
+    "OpenAI (générateur, clients simulés)": ["OPENAI_API_KEY"],
+    "Google (générateur)": ["GOOGLE_API_KEY", "GEMINI_API_KEY"],
+    "Mistral (auditeur)": ["MISTRAL_API_KEY"],
+}
+
+
+def live_dir(mock: bool) -> Path:
+    """Les demandes de clients ne sont pas des évaluations : experiments/live/ (ignoré par git)."""
+    return ROOT / "experiments" / ("mock" if mock else "") / "live"
+
+
+def missing_providers() -> list:
+    """Fournisseurs sans clé dans .env (simple lecture, aucun appel). ui/run_objective.py refait le contrôle complet."""
+    import os
+    try:
+        from dotenv import dotenv_values
+        env = {**dotenv_values(ROOT / ".env"), **os.environ}
+    except ImportError:
+        env = dict(os.environ)
+    return [p for p, names in KEY_NAMES.items() if not any((env.get(n) or "").strip() for n in names)]
+
+
+def list_live() -> list:
+    """Demandes déjà faites, les plus récentes d'abord : [{"path", "label", "mode"}]."""
+    out = []
+    for mock in (False, True):
+        for path in (live_dir(mock) / "outputs").glob("*.json"):
+            try:
+                meta = json.loads(path.read_text(encoding="utf-8")).get("_meta", {})
+            except (OSError, json.JSONDecodeError):
+                continue
+            objective = next(iter(meta.get("objectives", {}).values()), "")
+            label = f"{meta.get('created', path.stem)} · {'MOCK' if mock else 'réel'} · {objective[:70]}"
+            out.append({"path": path, "label": label, "mode": meta.get("mode", ""), "created": meta.get("created", "")})
+    return sorted(out, key=lambda r: r["created"], reverse=True)

@@ -17,3 +17,6 @@ venv/
 
 # MOCK=1 outputs: plumbing checks, never results
 experiments/mock/
+
+# Demandes de clients via l'interface (ui/run_objective.py) : pas des résultats d'évaluation
+experiments/live/

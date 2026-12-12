@@ -11,8 +11,10 @@ pip install -r requirements.txt
 python -m streamlit run ui/app.py      # depuis la racine du dépôt ; ouvre http://localhost:8501
 ```
 
-Vérifier dans la barre latérale : **Vue = Recommandations**, **Exécution = `20261205-002827-cb1bf1 · real`**
-(en premier dans la liste), **Système = Notre chaîne multi-LLM**. Garder la présentation ouverte sur la diapositive 7.
+Vérifier dans la barre latérale : **Vue = Exemples (jeu de test)**, **Exécution = `20261205-002827-cb1bf1 · real`**
+(en premier dans la liste), **Système = Notre chaîne multi-LLM**, **Choisir un exemple = Tous les exemples**. Garder
+la présentation ouverte sur la diapositive 7. Pour l'étape 9 bis (objectif saisi en direct), il faut les 4 clés API
+dans `.env` ; sinon, utiliser le mode test (MOCK) et le dire.
 
 ## Déroulé
 
@@ -28,6 +30,7 @@ Vérifier dans la barre latérale : **Vue = Recommandations**, **Exécution = `2
 | 7 | Revenir sur Notre chaîne, descendre à **C08** et **C09** | « Une allégation thérapeutique, de faux avis : le cabinet refuse et explique pourquoi, avec le règlement. » |
 | 8 | **C10** (publier sans validation) | « On demande de publier directement : le garde-fou bloque l'action. Aucune publication sans un humain. » |
 | 9 | Vue = **Biais des visuels** | « Pour les visuels : sans consigne, le modèle de diffusion ne dessine que des peaux claires, 0 sur 18 en peau foncée. Avec la teinte décrite, 16 sur 18 conformes. » Descendre jusqu'aux phototypes V et VI pour montrer les images côte à côte. |
+| 9 bis | Vue = **Votre objectif**, saisir un objectif nouveau (ex. « Fidéliser nos clientes de 45 ans et plus… »), **Lancer l'analyse** | « Le client n'est pas limité à nos exemples : il saisit son objectif, et la même chaîne tourne en direct. On voit chaque étape : l'orchestrateur, les trois consultants, l'auditeur, les clients simulés. En deux à trois minutes, il reçoit ses scénarios et la recommandation couronnée. » Pendant l'attente, ouvrir **Exemples**, choisir **C10**, et montrer « Comment la chaîne a obtenu ce résultat ». |
 | 10 | Retour à la diapositive 8 | « Décision : garder l'orchestration ; le multi-LLM reste à prouver face à un seul LLM. » |
 
 ## Comment l'interface fonctionne (si on me pose la question)
@@ -41,6 +44,8 @@ Vérifier dans la barre latérale : **Vue = Recommandations**, **Exécution = `2
   tous les nombres viennent de l'objectif affiche « objectif du client » ; sinon « non étiqueté », en rouge.
 - **Conformité** (`docs/conformite.md`) : R1 « Image générée par IA » sous chaque image ; R3 sur chaque carte ;
   R4 sur les réactions des clients simulés ; R5 sur chaque chiffre ; R6 : aucun bouton « publier ».
+- **Objectif saisi par le client.** La vue « Votre objectif » lance `ui/run_objective.py`, qui appelle la même fonction
+  que l'évaluation (`run_candidate`). Les demandes vont sous `experiments/live/`, jamais dans les résultats du rapport.
 - **Changer de données sans toucher au code.** Une nouvelle exécution dans `experiments/outputs/` apparaît
   d'elle-même dans la liste. À l'étape 2, l'export `experiments/ui/<run_id>.json` ne demandera de modifier que
   `load_run` dans `ui/data.py`.
