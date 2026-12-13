@@ -63,7 +63,7 @@ La ligne « tous les brouillons » donne la même comparaison sans aucune sélec
 | Appels personas utilisés par le bandit (/ exhaustif) | n/a | 38 / 180 | 193 / 720 | 179 / 690 | mesuré |
 | Latence moyenne par cas (s) | 21,0 | 66,7 | 144,2 | 144,0 | mesuré |
 | Coût total, 10 cas (USD) | 0,045 | 0,153 | 1,160 | 0,684 | calculé (LiteLLM) |
-| Accord auditeur / relecture humaine (3 cas) | [ ] | [ ] | [ ] | [ ] | mesuré — relecture en cours (`docs/relecture_humaine.md`) |
+| Accord auditeur / relecture humaine (3 cas) | 1 / 3 | 2 / 3 | 2 / 3 | 0 / 3 | mesuré (`docs/relecture_humaine.md`) |
 
 Lecture : les moyennes de KPI ne portent pas sur les mêmes cas, car les baselines refusent à tort C05, C06 et C10
 (5 cas notés) quand les deux chaînes en traitent 8 ; la ligne « 5 cas communs » compare à périmètre égal.
