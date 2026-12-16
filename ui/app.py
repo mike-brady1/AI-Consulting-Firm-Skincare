@@ -23,6 +23,7 @@ from statistics import mean
 import streamlit as st
 
 import data
+import report_pdf
 import theme
 
 st.set_page_config(page_title="Cabinet IA · Skincare", page_icon="🌸", layout="wide")
@@ -464,6 +465,23 @@ def read_counts(trace_file) -> dict:
     return counts
 
 
+@st.cache_data(show_spinner=False)
+def report_bytes(path: str, case_id: str, system: str) -> bytes:
+    """Rapport PDF d'un objectif (ui/report_pdf.py), mis en cache par exécution, cas et système."""
+    run = data.load_run(path)
+    case = next(c for c in run["cases"] if c["id"] == case_id and c["system"] == system)
+    return report_pdf.build_report(run, case, data.load_personas())
+
+
+def download_report(path, case: dict, run_id: str):
+    """Bouton « Télécharger le rapport (PDF) », à remettre à l'entreprise cliente."""
+    st.download_button("Télécharger le rapport (PDF)", data=report_bytes(str(path), case["id"], case["system"]),
+                       file_name=f"Rapport_{case['id']}_{run_id}.pdf", mime="application/pdf", type="primary",
+                       key=f"pdf_{run_id}_{case['id']}_{case['system']}",
+                       help="Rapport à remettre à l'entreprise : objectif, recommandation, options étudiées, "
+                            "réactions des clients simulés, méthode et limites.")
+
+
 def show_live_result(path):
     run = data.load_run(path)
     case = run["cases"][0]
@@ -474,6 +492,7 @@ def show_live_result(path):
            'un auditeur LLM (juge biaisé) ; intentions d\'achat de clients simulés, pas de vrais clients.</div>')
     render_case(case)
     render_how(case, expanded=True)
+    download_report(path, case, run["run_id"])
     st.caption("Visuels publicitaires : générés à part sur GPU (src/visuals.py), pas pendant l'analyse en direct. "
                f"{AI_NOTE}.")
 
@@ -600,6 +619,7 @@ else:
     render_case(case)
     if case["system"] == "candidate":
         render_how(case, expanded=True)
+        download_report(runs[run_label], case, run["run_id"])
     else:
         st.caption({"mono_llm": "Même chaîne (plan, audit, clients simulés, sélection), mais un seul fournisseur "
                                 "(Claude) rédige les trois scénarios : sert à mesurer l'apport du multi-fournisseur.",
