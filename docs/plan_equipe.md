@@ -111,6 +111,11 @@ Trois étapes, à caler sur les dates du cours :
   modèle, même température, même seed) ; écart apparié avec intervalle à 95 %, par cas et selon l'écart entre le
   phototype du persona et celui du visuel. Reste à l'exécuter sur `20261205-002827-cb1bf1` (480 appels).
 - *Fini quand* : visuels générés pour une vraie exécution ; écart avec / sans image *mesuré* et documenté.
+- Comparaison SDXL-Turbo / FLUX.2 [klein] 4B : même expérience (36 images, mêmes prompts, mêmes seeds, 512 px)
+  sur FLUX.2 [klein] 4B (licence Apache 2.0), pour savoir si le biais vers les peaux claires vient du modèle ou
+  se retrouve dans un modèle plus récent. Script prêt (`--model black-forest-labs/FLUX.2-klein-4B`, `--probe`
+  pour vérifier qu'il tient sur un T4, `src/diffusion_summary.py` pour le tableau) ; reste à l'exécuter sur Colab,
+  à annoter les 36 images et à ajouter le tableau au rapport.
 
 **Étape 3**
 - ~~Visuels finaux des scénarios affichés dans l'interface ; contrôle de la teinte de peau documenté sur ces visuels.~~

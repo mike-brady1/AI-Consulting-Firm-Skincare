@@ -61,7 +61,11 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
 - `src/checks.py` — automated per-case checks mirroring each case's `verification` text (`case_pass` column).
   A new test case needs an entry in `CASE_CHECKS`; without one only the refusal decision is checked
 - `src/diffusion_experiment.py` — one variable: prompt without vs with the target skin tone, same steps and same seeds
-  (6 phototypes I–VI × 3 seeds = 36 images), warm-up excluded from timings, `--dry-run` lists the plan without a GPU
+  (6 phototypes I–VI × 3 seeds = 36 images), warm-up excluded from timings, `--dry-run` lists the plan without a GPU.
+  `--model black-forest-labs/FLUX.2-klein-4B` runs the same protocol on FLUX.2 [klein] 4B (Apache 2.0; 4 steps,
+  guidance 1.0, CPU offload, diffusers from GitHub main); `--probe` makes one test image (fits? blank?), writes nothing
+- `src/diffusion_summary.py` — per run and model: time, GPU memory, observed phototypes without / with the skin tone,
+  on-target count; `--markdown` prints the comparison table for the report
 - `src/visuals.py` — one SDXL-Turbo visual per retained scenario of a run (winner per case; `--top K`, `--per-phototype`),
   target skin tone always described (same wording as the experiment, phototypes spread I–VI), visible "Image générée
   par IA" band + PNG metadata (docs/conformite.md R1), before/after prompts refused (R2) →
@@ -87,6 +91,8 @@ python src/check_keys.py           # every provider must show "ok" before a real
 MOCK=1 python src/run_eval.py      # plumbing test only; writes to experiments/mock/ (git-ignored)
 python src/run_eval.py             # real run; --workers N cases in parallel (default 4, 1 = sequential, same results)
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
+python src/diffusion_experiment.py --model black-forest-labs/FLUX.2-klein-4B --probe   # then without --probe
+python src/diffusion_summary.py --markdown                          # SDXL-Turbo vs FLUX.2 klein, once annotated
 python src/visuals.py --run <run_id> --revision <hash>              # ad visuals of a run, needs a GPU (Colab T4)
 python src/vision_personas.py --run <run_id>                        # personas with / without the visual (OpenAI key)
 ```
