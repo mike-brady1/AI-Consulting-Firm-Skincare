@@ -33,3 +33,4 @@ Règle : on cite les chiffres avec leur source ; on ne copie pas les documents.
 - S3 et S4 sont des déclarations ou classifications sur des échantillons datés (2018, et cohorte SU.VI.MAX des années 1990) : ordres de grandeur, pas des valeurs exactes en 2026.
 - Aucune source libre ne donne les budgets ni les parts de marché par circuit : ces attributs restent « encore hypothétiques ».
 - Les personas restent des **clients simulés** : même ancrés, leurs réactions ne sont pas des preuves de marché.
+- Décision (13/12/2026) : les personas sont gardés tels quels pour le run `20261205-002827-cb1bf1`, afin que les résultats restent comparables ; les attributs sans source restent *encore hypothétiques*.
