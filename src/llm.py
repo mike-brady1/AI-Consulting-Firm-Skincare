@@ -107,12 +107,35 @@ def temperature_supported(model: str) -> bool:
     return entry.get("supports_sampling_params") is not False
 
 
+def _repo_path(path) -> str:
+    """Path relative to the repository root when it is inside it (traces stay the same on every machine)."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(EXP_DIR.parent.parent if MOCK else EXP_DIR.parent).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
+def _user_content(user: str, images: list[str] | None):
+    """Plain text, or text + images as data URIs (OpenAI-style content parts, low detail: 85 tokens each)."""
+    if not images:
+        return user
+    import base64
+    parts = [{"type": "text", "text": user}]
+    for path in images:
+        data = base64.b64encode(Path(path).read_bytes()).decode()
+        mime = "image/png" if str(path).lower().endswith(".png") else "image/jpeg"
+        parts.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{data}", "detail": "low"}})
+    return parts
+
+
 def call(role: str, model: str, system: str, user: str, prompt_version: str,
-         temperature: float | None = None, seed: int | None = None) -> dict:
+         temperature: float | None = None, seed: int | None = None, images: list[str] | None = None) -> dict:
     """Call a model, return {"text", "json", "latency_s", "cost_usd"} and log a trace.
 
     temperature / seed override TEMPERATURE / SEED for this call (best-of-N sampling); the trace logs
-    the values actually sent.
+    the values actually sent. images: image files sent with the user message (vision models only); the trace
+    logs their paths.
     """
     temperature = TEMPERATURE if temperature is None else temperature
     seed = SEED if seed is None else seed
@@ -135,7 +158,7 @@ def call(role: str, model: str, system: str, user: str, prompt_version: str,
             extra["seed"] = seed
         resp = litellm.completion(
             model=model,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": _user_content(user, images)}],
             num_retries=RETRIES,
             **extra,
         )
@@ -153,6 +176,7 @@ def call(role: str, model: str, system: str, user: str, prompt_version: str,
         "temperature": temperature if temperature_applied else None, "temperature_applied": temperature_applied,
         "seed": seed if seed_applied else None, "seed_applied": seed_applied,
         "latency_s": round(latency, 3), "cost_usd": cost, "json_ok": parsed is not None,
-        "input": user[:2000], "output": (text or "")[:4000],
+        "input": user[:2000], "images": [_repo_path(i) for i in images] if images else None,
+        "output": (text or "")[:4000],
     })
     return {"text": text, "json": parsed, "latency_s": latency, "cost_usd": cost}

@@ -3,6 +3,7 @@ python-dotenv>=1.0
 tenacity>=8.0  # used by LiteLLM for num_retries (src/llm.py)
 # interface
 streamlit>=1.37
+reportlab>=4.0  # rapport PDF remis au client (ui/report_pdf.py)
 # diffusion experiment (GPU recommended)
 torch
 diffusers>=0.27

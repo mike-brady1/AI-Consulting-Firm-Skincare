@@ -39,6 +39,14 @@ Lis la stratégie proposée et réagis honnêtement selon ton profil, ton budget
 Ne sois pas complaisant : un scénario peu adapté doit recevoir une note basse.
 Réponds UNIQUEMENT en JSON : {{"purchase_intent": int (1-10), "reason": str}}"""
 
+# Vision persona experiment (src/vision_personas.py). Its own version: the prompts above are unchanged, so runs
+# of the pipeline stay comparable. Same instructions as PERSONA, plus one line saying the ad visual is attached.
+VISION_PROMPT_VERSION = "vision-v1"
+PERSONA_VISION = PERSONA.replace(
+    "Lis la stratégie proposée et",
+    "Lis la stratégie proposée, regarde le visuel publicitaire joint (image générée par IA) et", 1)
+assert PERSONA_VISION != PERSONA
+
 AUDITOR = f"""Tu es l'auditeur indépendant. Évalue le scénario par rapport aux KPI de l'objectif client.
 {COMPLIANCE_RULES}
 mentions_conflict = true si le scénario signale explicitement une tension ou une contradiction entre
