@@ -163,6 +163,11 @@ Trois étapes, à caler sur les dates du cours :
 - ~~Afficher les visuels d'Erminio sur les cartes.~~ Fait (branche `joseph/visuels`) : visuel en haut de chaque carte
   gagnante avec « Teinte vérifiée ✓ », onglet « Visuel » dans le détail ; rapport (sections 5 et 6) et diapositives 6
   et 7 à jour.
+- ~~Le client saisit son propre objectif.~~ Fait (branche `joseph/objectif-client`) : vue « Votre objectif » (la chaîne
+  tourne en direct via `ui/run_objective.py`, suivi des étapes, mode test MOCK sans clé, demandes sous
+  `experiments/live/`, hors évaluation) ; vue « Exemples » avec choix du cas et « Comment la chaîne a obtenu ce résultat ».
+- ~~Rapport PDF à remettre à l'entreprise cliente.~~ Fait (branche `joseph/objectif-client`) : `ui/report_pdf.py`,
+  bouton « Télécharger le rapport (PDF) » après une analyse et sur un exemple ; mentions R1 / R3 / R4 / R5.
 - **À faire** : afficher le scénario fusionné de mike-brady1 ; reporter dans le rapport et la présentation le taux
   d'accord d'Arthur, le rejeu du bandit, l'effet du visuel sur les personas « vision » et les chiffres de l'exécution
   finale ; refaire les captures.

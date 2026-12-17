@@ -121,6 +121,22 @@ h1, h2, h3, .serif {{ font-family: '{FONT_TITLE}', Georgia, serif !important; fo
 .refusal {{ background: {p['surface']}; border: 1px dashed #E2B9AA; border-radius: 22px; padding: 1.1rem 1.3rem; }}
 .refusal .title {{ font-family: '{FONT_TITLE}', Georgia, serif; font-size: 1.05rem; color: {p['terracotta']}; }}
 
+/* Vue « Biais des visuels » : deux panneaux bien séparés, mêmes couleurs que le graphique de la diapositive 6 */
+.pair-legend {{ display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .2rem 0 .4rem 0; }}
+.pair-legend .arrow {{ color: {p['rose']}; font-size: 1.2rem; font-weight: 600; }}
+.pair-legend .legend-note {{ color: {p['muted']}; font-size: .78rem; }}
+.side-pill {{ border-radius: 999px; padding: .25rem .8rem; font-size: .8rem; font-weight: 600; border: 2px solid; }}
+.side-pill.base, .side.base {{ background: #EEF1F0; border-color: {p['muted']}; color: {p['muted']}; }}
+.side-pill.cand, .side.cand {{ background: {p['blush']}; border-color: {p['rose']}; color: #8E4A3A; }}
+.pair {{ display: grid; grid-template-columns: 1fr 46px 1fr; gap: .4rem; align-items: stretch; }}
+.side {{ border: 2px solid; border-radius: 18px; padding: .7rem .75rem .5rem .75rem; }}
+.side-title {{ font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; margin-bottom: .5rem; }}
+.imgs {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }}
+.imgs figure {{ margin: 0; }}
+.imgs img {{ width: 100%; display: block; border-radius: 10px; }}
+.imgs figcaption {{ font-size: .7rem; color: {p['ink']}; margin-top: .25rem; line-height: 1.3; }}
+.vs {{ display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: {p['rose']}; font-weight: 600; }}
+
 /* Détail : barres par phototype / âge */
 .bar-row {{ display: flex; align-items: center; gap: .7rem; margin: .35rem 0; font-size: .85rem; }}
 .swatch {{ width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); flex: none; }}

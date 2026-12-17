@@ -27,7 +27,7 @@ Objectifs client ─► Orchestrateur (MT) ─► Générateurs (multi-LLM) ─�
 | Outil `publish_ad` (validation humaine obligatoire) | Agent / outil | implémenté (refus systématique) |
 | Visuels publicitaires | Diffusion | expérience mesurée (`src/diffusion_experiment.py`, 36 images annotées) |
 | Bandit (Thompson sampling « top-two » + arrêt anticipé) | Algorithme classique | implémenté (`src/bandit.py`) |
-| Interface « Mini Netflix » | Streamlit | implémentée (`ui/app.py`) : `python -m streamlit run ui/app.py` ; démo : [`docs/demo.md`](docs/demo.md) |
+| Interface « Mini Netflix » | Streamlit | implémentée (`ui/app.py`) : `python -m streamlit run ui/app.py` ; le client saisit son objectif (analyse en direct) ou choisit un des 10 exemples, puis télécharge son rapport PDF ; démo : [`docs/demo.md`](docs/demo.md) |
 | Fusion de scénarios | — | prochaines séances |
 
 ## Lancer la preuve technique (C3)
