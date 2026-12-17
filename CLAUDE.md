@@ -131,8 +131,9 @@ python src/vision_personas.py --run <run_id>                        # personas w
    generators marking every figure as hypothese (C07: done in prompts v0.3, a non-hypothesis figure may only restate the
    client's number), C04 personas. Runs before and after v0.3 are not comparable.
 2. Diffusion done: run `20261204-211348-f667a6` annotated by hand (baseline 18/18 in phototypes I–III; candidate
-   16/18 on target, both misses one step lighter). `src/visuals.py` written (always describes the target skin tone,
-   AI label); next: run it on Colab for the latest real run and check the skin tone of each visual by hand.
+   16/18 on target, both misses one step lighter). FLUX.2 [klein] 4B, same protocol (run `20261217-223413-ae4c83`,
+   Kaggle): same bias (18/18 light without the tone), 15/18 on target, the 3 misses all at phototype III (one step
+   lighter) - strengthen the phototype III wording. Visuals done with SDXL-Turbo (8/8 on target).
 3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.

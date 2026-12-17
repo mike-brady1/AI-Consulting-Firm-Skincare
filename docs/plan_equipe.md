@@ -114,8 +114,10 @@ Trois étapes, à caler sur les dates du cours :
 - Comparaison SDXL-Turbo / FLUX.2 [klein] 4B : même expérience (36 images, mêmes prompts, mêmes seeds, 512 px)
   sur FLUX.2 [klein] 4B (licence Apache 2.0), pour savoir si le biais vers les peaux claires vient du modèle ou
   se retrouve dans un modèle plus récent. Script prêt (`--model black-forest-labs/FLUX.2-klein-4B`, `--probe`
-  pour vérifier qu'il tient sur un T4, `src/diffusion_summary.py` pour le tableau) ; reste à l'exécuter sur Colab,
-  à annoter les 36 images et à ajouter le tableau au rapport.
+  pour vérifier qu'il tient sur un T4, `src/diffusion_summary.py` pour le tableau). Fait : exécuté sur Kaggle (le
+  modèle ne tient pas dans les 12 Go de mémoire vive de Colab), run `20261217-223413-ae4c83`, 36 images annotées
+  à la main. Même biais (18/18 peaux claires sans teinte) et même correction (15/18 conformes, les 3 écarts en III) ;
+  tableau ajouté au rapport (section 4). SDXL-Turbo reste le modèle des visuels.
 
 **Étape 3**
 - ~~Visuels finaux des scénarios affichés dans l'interface ; contrôle de la teinte de peau documenté sur ces visuels.~~
