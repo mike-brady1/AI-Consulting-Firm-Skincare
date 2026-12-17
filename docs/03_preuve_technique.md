@@ -138,11 +138,19 @@ Autres risques à surveiller : auditeur LLM complaisant ou biaisé ; personas tr
 Justifiée uniquement par les tableaux de la section 4 (une exécution réelle, 10 cas : résultats *mesurés*, à confirmer).
 
 1. **Continuer la chaîne orchestrée (plan, règles, audit, sélection).** Face à la baseline best-of-N, qui a la même
-   sélection : 8 cas réussis contre 3, 10 décisions de refus correctes contre 7, conformité de 100 % contre 80 %, et
+   sélection : 8 cas réussis contre 3, 10 décisions de refus correctes contre 7, conformité de 100 % contre 80 % *selon l'auditeur LLM*, et
    +2,6 points de KPI à périmètre égal (8,2 contre 5,6 sur les 5 cas communs). Les deux chaînes refusent C08 et C09,
    bloquent la publication de C10 et ne refusent jamais à tort (C05, C06, C10), ce que les baselines font 3 fois.
    La comparaison est toutefois **confondue** : les baselines utilisent GPT-4o-mini, les chaînes ajoutent Claude
    Sonnet 5.5 et Gemini. Une partie de l'écart peut venir des modèles et non de l'orchestration.
+   **La relecture humaine ne confirme pas l'avantage de conformité** (`docs/relecture_humaine.md`, PR #25 : un
+   relecteur, à l'aveugle, cas C01, C02 et C04). Le relecteur juge conforme 1 scénario sur 3 pour le candidat comme pour
+   le best-of-N (2 sur 3 pour le mono-fournisseur), là où l'auditeur en voyait 3 sur 3 et 2 sur 3. Il met « fail » au
+   candidat sur C01 et C04 pour des allégations sans preuve citée (critère G2 : « testé sous contrôle dermatologique »,
+   « atténue visiblement les rides »), que l'auditeur avait laissées passer : accord auditeur / humain de 0 sur 3 pour
+   le candidat. Le « 100 % » est donc le chiffre d'un juge LLM trop permissif sur G2 et ne sert pas d'argument.
+   Restent valables les décisions de refus (10 contre 7) et l'absence de refus à tort, qui ne dépendent pas de
+   l'auditeur ; les « cas réussis » en dépendent en partie (vérification `compliance_pass` de C01, C02 et C04).
 2. **Ne pas affirmer que le multi-fournisseur fait mieux qu'un seul fournisseur.** Le mono-fournisseur (Claude seul,
    même chaîne) fait aussi bien sur les KPI (8,2 contre 8,2 sur les 5 cas communs ; 8,25 contre 7,88 sur 8 cas) et
    réussit un cas de plus (C07). Le candidat garde deux avantages, à confirmer : une intention d'achat simulée plus
@@ -152,12 +160,15 @@ Justifiée uniquement par les tableaux de la section 4 (une exécution réelle, 
 3. **Modifier :** (a) répéter l'exécution (au moins 3 fois) pour mesurer la variance, Claude Sonnet 5.5 n'acceptant ni
    température ni seed ; (b) donner aux baselines le même modèle que le mono-fournisseur, pour séparer l'effet de
    l'orchestration de celui du modèle ; (c) faire marquer chaque chiffre « hypothèse » par les générateurs (échec C07,
-   règle R5) ; (d) pour C04, revoir les scénarios ou les personas : aucun scénario n'atteint 6/10 d'intention simulée.
+   règle R5) ; (d) pour C04, revoir les scénarios ou les personas : aucun scénario n'atteint 6/10 d'intention simulée ; (e) durcir la consigne G2 de l'auditeur (une allégation
+   sans preuve citée = « fail »), puis refaire la relecture humaine sur la nouvelle exécution.
 4. **Diffusion :** biais confirmé (0/18 peau foncée sans consigne), correction efficace (16/18), appliquée aux visuels
    publicitaires de `src/visuals.py` : 8/8 conformes sur le run `20261205-002827-cb1bf1` (petit échantillon, un seul
    annotateur). Plus de seeds et un second annotateur avant de chiffrer la correction.
-5. **Avant l'étape 2 :** relecture humaine des sorties de l'auditeur (taux d'accord), exécution exhaustive et rejeu du
-   bandit. Tant qu'ils manquent, les scores KPI restent ceux d'un juge LLM non vérifié.
+5. **Avant l'étape 2 :** relecture humaine faite (PR #25) : accord auditeur / humain de 1 sur 3 (baseline simple),
+   2 sur 3 (best-of-N), 2 sur 3 (mono-fournisseur) et 0 sur 3 (candidat), sur 3 cas par système (indicatif). L'auditeur
+   est trop permissif sur les allégations non prouvées. Restent l'exécution exhaustive et le rejeu du bandit ; d'ici là,
+   les scores KPI et la conformité sont ceux d'un juge LLM vérifié sur 12 scénarios seulement.
 
 ## 7. Grille de validation rapide
 
