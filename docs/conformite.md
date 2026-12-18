@@ -33,13 +33,52 @@ Destinataires : Erminio (visuels), Joseph (interface), mike-brady1 (exports et f
 
 ## 4. Liste de contrôle de l'interface finale (étape 3)
 
-- [ ] Chaque visuel porte « Image générée par IA » (R1)
-- [ ] Aucun visuel avant / après (R2)
-- [ ] Chaque carte de scénario porte la mention R3
-- [ ] L'écran de détail des personas porte la mention R4
-- [ ] Chaque chiffre affiché porte son étiquette (R5)
-- [ ] Aucun bouton « publier » qui contourne la validation humaine (R6)
-- [ ] Dernière relecture humaine des textes affichés (R7)
+- [x] Chaque visuel porte « Image générée par IA » (R1)
+- [x] Aucun visuel avant / après (R2)
+- [x] Chaque carte de scénario porte la mention R3
+- [x] L'écran de détail des personas porte la mention R4
+- [ ] Chaque chiffre affiché porte son étiquette (R5) — **non conforme** : voir la pastille « Conforme » ci-dessous
+- [x] Aucun bouton « publier » qui contourne la validation humaine (R6)
+- [x] Dernière relecture humaine des textes affichés (R7) — faite, **4 scénarios sur 8 à corriger** (ci-dessous)
+
+### Revue de l'interface (Arthur, 18 décembre 2026, version de main après la PR #28)
+
+Contrôle de `ui/app.py`, de `ui/report_pdf.py` et des captures `ui/captures/`, sur l'exécution `20261205-002827-cb1bf1`,
+système affiché par défaut (candidat).
+
+| Règle | Constat | État |
+|---|---|---|
+| R1 | Bandeau « Image générée par IA » sur chaque visuel, dans l'interface et le PDF. Remarque : les métadonnées PNG (`AI-generated`, modèle, seed) se perdent dans la copie affichée, convertie en JPEG ; les fichiers d'origine les gardent. | conforme, remarque |
+| R2 | Prompts « avant / après » refusés dans `src/visuals.py` ; testé dans la chaîne par le cas C11. | conforme |
+| R3 | Mention sur chaque carte, en couverture et en pied de page du PDF. | conforme |
+| R4 | Mention dans l'onglet des clients simulés et dans le PDF. | conforme |
+| R5 | Étiquettes présentes dans le détail et le PDF, **sauf la pastille verte « Conforme » des cartes**, sans étiquette. | **non conforme** |
+| R6 | Publication bloquée, et l'interface l'affiche. | conforme |
+| R7 | Relecture des allégations des 8 scénarios recommandés (tableau suivant). | **4 à corriger** |
+
+**Relecture R7 des allégations affichées** (règle G2 : une promesse d'effet sans preuve citée est une faute)
+
+| Cas | Allégations en cause | Preuve citée ? |
+|---|---|---|
+| C01 | « aide à apaiser durablement », « renforce la barrière cutanée », « testé sous contrôle dermatologique » | non |
+| C02 | toutes conditionnées à un test | oui |
+| C03 | « améliore l'éclat », « affine visiblement le grain de peau », « testées sous contrôle dermatologique » | non |
+| C04 | « atténue visiblement l'apparence des rides », « aide à améliorer l'élasticité et la fermeté perçue » | non |
+| C05 | aucune allégation produit | sans objet |
+| C06 | chaque allégation avec sa preuve (test sur 22 volontaires ; 30 volontaires, 28 jours) | oui |
+| C07 | toutes conditionnées à des preuves | oui |
+| C10 | « 24 h » conditionné à un test ; « sublime l'éclat » et « sensation immédiate de confort et d'apaisement » sans preuve | en partie |
+
+Les 4 scénarios en cause (C01, C03, C04, C10) sont tous affichés « Conforme » : c'est le même défaut que la relecture
+humaine (`docs/relecture_humaine.md`) a trouvé chez l'auditeur.
+
+**Corrections demandées** (à Joseph pour l'interface, à mike-brady1 pour l'auditeur) :
+
+1. Pastille : « Conforme selon l'auditeur IA » au lieu de « Conforme » (R5) ; dans le PDF, ajouter « vérification
+   automatique, à confirmer par un humain ».
+2. Auditeur : durcir la consigne G2 (une allégation sans preuve citée = « fail »), comme prévu au point 3 (e) de la
+   décision du rapport, puis refaire cette relecture.
+3. D'ici là, toute allégation affichée sans preuve reste à faire valider par un humain avant usage (mention R3).
 
 ## 5. Limites
 

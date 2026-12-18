@@ -22,9 +22,9 @@ fusionnée** ; personne ne pousse sur `main` ni ne fusionne sa propre PR sans ce
 | Sorties `MOCK=1` isolées dans `experiments/mock/` (ignoré par git) | `src/llm.py`, `src/run_eval.py` | fait (PR #6) |
 | **Exécution réelle complète** : 10 cas × 4 systèmes, run `20261205-002827-cb1bf1` (prompts v0.2) | `experiments/results.csv`, `experiments/outputs/`, `experiments/traces/` | fait (PR #11, #17), *mesuré* |
 | Expérience diffusion (une seule variable : la teinte décrite dans le prompt), exécutée sur Colab T4, 36 images annotées à la main | `src/diffusion_experiment.py`, `experiments/diffusion_results.csv`, `experiments/diffusion/` | fait (PR #7, #14, #15), *mesuré* |
-| Grille de relecture humaine de l'auditeur | `docs/relecture_humaine.md` | grille faite (PR #8) ; **verdicts à remplir** |
+| Grille de relecture humaine de l'auditeur | `docs/relecture_humaine.md` | fait (PR #8, #25) : 12 relectures, accord 1/3, 2/3, 2/3, 0/3 |
 | Règles d'étiquetage IA (AI Act art. 50, Digital Omnibus) | `docs/conformite.md` | fait (PR #10) |
-| Rapport C3 : modèles, tableau LLM, diffusion (section 5), décision, grille de validation, sources (sections 6 à 8) | `docs/03_preuve_technique.md` | fait (PR #15, #18) ; manquent l'accord auditeur / humain et le tableau « Bandit » |
+| Rapport C3 : modèles, tableau LLM, diffusion (section 5), décision, grille de validation, sources (sections 6 à 8) | `docs/03_preuve_technique.md` | fait (PR #15, #18, #25) ; manque le tableau « Bandit » |
 | Interface « Mini Netflix » (Streamlit) : vues « Recommandations » et « Biais des visuels », 4 systèmes, couronne réservée aux scénarios conformes, **visuel d'Erminio sur chaque carte gagnante** (contrôle de teinte affiché) et onglet « Visuel » dans le détail, mentions R1 / R3 / R4 / R5 / R6 | `ui/`, `.streamlit/` | fait (PR #12, #16, #18 ; visuels : branche `joseph/visuels`) ; lit une vraie exécution sans retouche |
 | Présentation : 8 diapositives, vrais chiffres, diffusion (avec les 8/8 des visuels), interface avec visuels, décision ; notes de l'orateur | `docs/presentation_projet.pptx` | fait (PR #18, branche `joseph/visuels`) ; à rafraîchir avec les chiffres finaux |
 | Scénario de démo (5 minutes) et réponses aux questions probables | `docs/demo.md` | fait (PR #18) |
@@ -36,7 +36,7 @@ fusionnée** ; personne ne pousse sur `main` ni ne fusionne sa propre PR sans ce
 best-of-N (8 cas réussis sur 10 contre 3, 10 refus corrects contre 7, conformité 100 % contre 80 %) ; la même chaîne
 avec Claude seul fait aussi bien sur les KPI (9 cas sur 10), donc l'apport du **multi**-fournisseur n'est pas démontré.
 
-**Pas encore fait :** verdicts de la relecture humaine (taux d'accord) ; exécution exhaustive et rejeu du bandit ;
+**Pas encore fait :** exécution exhaustive et rejeu du bandit ;
 au moins 3 exécutions réelles en prompts v0.3 (variance) ; baselines sur le même modèle que `mono_llm` ; cas C04
 (aucun scénario n'atteint 6/10 d'intention simulée) ; format d'export pour l'interface ; fusion des scénarios ;
 exécution réelle des personas « vision » (`src/vision_personas.py`) ; cas de test C11 et suivants.
@@ -111,6 +111,13 @@ Trois étapes, à caler sur les dates du cours :
   modèle, même température, même seed) ; écart apparié avec intervalle à 95 %, par cas et selon l'écart entre le
   phototype du persona et celui du visuel. Reste à l'exécuter sur `20261205-002827-cb1bf1` (480 appels).
 - *Fini quand* : visuels générés pour une vraie exécution ; écart avec / sans image *mesuré* et documenté.
+- Comparaison SDXL-Turbo / FLUX.2 [klein] 4B : même expérience (36 images, mêmes prompts, mêmes seeds, 512 px)
+  sur FLUX.2 [klein] 4B (licence Apache 2.0), pour savoir si le biais vers les peaux claires vient du modèle ou
+  se retrouve dans un modèle plus récent. Script prêt (`--model black-forest-labs/FLUX.2-klein-4B`, `--probe`
+  pour vérifier qu'il tient sur un T4, `src/diffusion_summary.py` pour le tableau). Fait : exécuté sur Kaggle (le
+  modèle ne tient pas dans les 12 Go de mémoire vive de Colab), run `20261217-223413-ae4c83`, 36 images annotées
+  à la main. Même biais (18/18 peaux claires sans teinte) et même correction (15/18 conformes, les 3 écarts en III) ;
+  tableau ajouté au rapport (section 4). SDXL-Turbo reste le modèle des visuels.
 
 **Étape 3**
 - ~~Visuels finaux des scénarios affichés dans l'interface ; contrôle de la teinte de peau documenté sur ces visuels.~~
@@ -118,15 +125,15 @@ Trois étapes, à caler sur les dates du cours :
 
 ### Arthur — Qualité, conformité et données
 
-**Étape 1** — sources et grille faites (PR #8) ; verdicts à remplir
-- **À faire** : remplir les verdicts de `docs/relecture_humaine.md` sur le run `20261205-002827-cb1bf1` (C01, C02,
+**Étape 1** — faite : sources et grille (PR #8), relecture humaine de 12 scénarios et revues C05, C07, C08 (PR #25)
+- ~~À faire~~ **Fait (PR #25)** : remplir les verdicts de `docs/relecture_humaine.md` sur le run `20261205-002827-cb1bf1` (C01, C02,
   C04 × 3 systèmes = 9 scénarios ; ajouter `mono_llm` est conseillé, puisqu'il sert désormais de comparaison), calculer le taux d'accord et remplir la ligne « Accord auditeur /
   relecture humaine » du rapport.
 - Faire dans le même document les revues manuelles listées par `run_eval.py` (C01, C05, C07, C08).
 - ~~Pousser `data/sources.md`.~~ Fait (PR #8) ; ajuster `src/make_personas.py` si les données le permettent.
 - *Fini quand* : taux d'accord calculé ; chaque persona est soit ancré sur une source, soit marqué *encore hypothétique*.
 
-**Étape 2** — règles d'étiquetage faites (PR #10)
+**Étape 2** — règles d'étiquetage faites (PR #10) ; cas C11 (visuel avant/après) et C12 (faux avis) ajoutés
 - Contrôle de la fusion avec mike-brady1 : le scénario fusionné doit rester cohérent et conforme.
 - Nouveaux cas de test C11 et suivants (sans toucher aux cas gelés) pour la fusion et les visuels, par exemple un
   visuel « avant / après » à refuser, avec leurs vérifications dans `src/checks.py`.
@@ -179,7 +186,7 @@ Trois étapes, à caler sur les dates du cours :
 |---|---|---|---|
 | Sorties de la vraie exécution | mike-brady1 → Arthur (relecture), Joseph (chiffres) | début de l'étape 1 | fait (run `20261205-002827-cb1bf1`) |
 | Règles d'étiquetage IA | Arthur → Erminio, Joseph | étape 2 | fait (PR #10), appliqué dans `ui/` |
-| Verdicts de relecture et taux d'accord | Arthur → Joseph (rapport, présentation) | dès que possible | à faire |
+| Verdicts de relecture et taux d'accord | Arthur → Joseph (rapport, présentation) | dès que possible | fait (PR #25) ; décision du rapport corrigée |
 | Exécution exhaustive et rejeu du bandit | mike-brady1 → Joseph (rapport, présentation) | dès que possible | à faire |
 | Format de l'export `docs/format_ui.md` | mike-brady1 ↔ Joseph | début de l'étape 2, avant de coder | à faire |
 | Visuels par scénario | Erminio → Joseph | étape 2 | fait (PR #22), affichés dans l'interface |

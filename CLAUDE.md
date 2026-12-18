@@ -61,7 +61,11 @@ Architecture diagram (Whiteboard): https://claude.ai/artifact/VgJqsrKfx9WbgWsxbm
 - `src/checks.py` — automated per-case checks mirroring each case's `verification` text (`case_pass` column).
   A new test case needs an entry in `CASE_CHECKS`; without one only the refusal decision is checked
 - `src/diffusion_experiment.py` — one variable: prompt without vs with the target skin tone, same steps and same seeds
-  (6 phototypes I–VI × 3 seeds = 36 images), warm-up excluded from timings, `--dry-run` lists the plan without a GPU
+  (6 phototypes I–VI × 3 seeds = 36 images), warm-up excluded from timings, `--dry-run` lists the plan without a GPU.
+  `--model black-forest-labs/FLUX.2-klein-4B` runs the same protocol on FLUX.2 [klein] 4B (Apache 2.0; 4 steps,
+  guidance 1.0, CPU offload, diffusers from GitHub main); `--probe` makes one test image (fits? blank?), writes nothing
+- `src/diffusion_summary.py` — per run and model: time, GPU memory, observed phototypes without / with the skin tone,
+  on-target count; `--markdown` prints the comparison table for the report
 - `src/visuals.py` — one SDXL-Turbo visual per retained scenario of a run (winner per case; `--top K`, `--per-phototype`),
   target skin tone always described (same wording as the experiment, phototypes spread I–VI), visible "Image générée
   par IA" band + PNG metadata (docs/conformite.md R1), before/after prompts refused (R2) →
@@ -87,6 +91,8 @@ python src/check_keys.py           # every provider must show "ok" before a real
 MOCK=1 python src/run_eval.py      # plumbing test only; writes to experiments/mock/ (git-ignored)
 python src/run_eval.py             # real run; --workers N cases in parallel (default 4, 1 = sequential, same results)
 python src/diffusion_experiment.py --model stabilityai/sdxl-turbo   # needs a GPU (Colab T4)
+python src/diffusion_experiment.py --model black-forest-labs/FLUX.2-klein-4B --probe   # then without --probe
+python src/diffusion_summary.py --markdown                          # SDXL-Turbo vs FLUX.2 klein, once annotated
 python src/visuals.py --run <run_id> --revision <hash>              # ad visuals of a run, needs a GPU (Colab T4)
 python src/vision_personas.py --run <run_id>                        # personas with / without the visual (OpenAI key)
 ```
@@ -113,7 +119,7 @@ python src/vision_personas.py --run <run_id>                        # personas w
 - 8–10 frozen test cases with expected result and verification mode → `tests/cases.json` ✅
 - Minimal working generation chain (no full UI) → `src/pipeline.py` ✅ (real runs `20261204-221428-83a0bd`, `20261205-002827-cb1bf1`)
 - Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ✅ (report: run
-  `20261205-002827-cb1bf1`, 4 systems; filter results.csv on that run_id). Human review of the auditor ⏳
+  `20261205-002827-cb1bf1`, 4 systems; filter results.csv on that run_id). Human review of the auditor ✅ (PR #25)
 - 1 reproducible incident + 1 fix hypothesis → diffusion skin-tone bias, section 5 of `docs/03_preuve_technique.md` ✅
 - README updated with paths to evidence and task owners ✅ owners named in README and `docs/plan_equipe.md`
 - Diffusion: 36 generations with seed, settings, time per output, quality comment ✅ (run `20261204-211348-f667a6`, annotated by hand)
@@ -125,9 +131,12 @@ python src/vision_personas.py --run <run_id>                        # personas w
    generators marking every figure as hypothese (C07: done in prompts v0.3, a non-hypothesis figure may only restate the
    client's number), C04 personas. Runs before and after v0.3 are not comparable.
 2. Diffusion done: run `20261204-211348-f667a6` annotated by hand (baseline 18/18 in phototypes I–III; candidate
-   16/18 on target, both misses one step lighter). `src/visuals.py` written (always describes the target skin tone,
-   AI label); next: run it on Colab for the latest real run and check the skin tone of each visual by hand.
-3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
+   16/18 on target, both misses one step lighter). FLUX.2 [klein] 4B, same protocol (run `20261217-223413-ae4c83`,
+   Kaggle): same bias (18/18 light without the tone), 15/18 on target, the 3 misses all at phototype III (one step
+   lighter) - strengthen the phototype III wording. Visuals done with SDXL-Turbo (8/8 on target).
+3. Human review of the auditor done (Arthur, `docs/relecture_humaine.md`, PR #25): agreement 1/3, 2/3, 2/3,
+   0/3 (candidate). The auditor lets unproven claims (G2) pass, so its 100 % compliance is not an argument.
+   New refusal cases C11 (before/after visual) and C12 (fake reviews) in `tests/cases.json`.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.
 5. Vision personas: `src/vision_personas.py` written; run it on `20261205-002827-cb1bf1` once its visuals (PR #22)

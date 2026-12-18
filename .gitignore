@@ -20,3 +20,5 @@ experiments/mock/
 
 # Demandes de clients via l'interface (ui/run_objective.py) : pas des résultats d'évaluation
 experiments/live/
+# diffusion_experiment.py --probe: one test image, never a result
+probe_*.png
