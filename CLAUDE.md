@@ -119,7 +119,7 @@ python src/vision_personas.py --run <run_id>                        # personas w
 - 8–10 frozen test cases with expected result and verification mode → `tests/cases.json` ✅
 - Minimal working generation chain (no full UI) → `src/pipeline.py` ✅ (real runs `20261204-221428-83a0bd`, `20261205-002827-cb1bf1`)
 - Baseline tested on the same cases + at least 1 explicit metric → `experiments/results.csv` ✅ (report: run
-  `20261205-002827-cb1bf1`, 4 systems; filter results.csv on that run_id). Human review of the auditor ⏳
+  `20261205-002827-cb1bf1`, 4 systems; filter results.csv on that run_id). Human review of the auditor ✅ (PR #25)
 - 1 reproducible incident + 1 fix hypothesis → diffusion skin-tone bias, section 5 of `docs/03_preuve_technique.md` ✅
 - README updated with paths to evidence and task owners ✅ owners named in README and `docs/plan_equipe.md`
 - Diffusion: 36 generations with seed, settings, time per output, quality comment ✅ (run `20261204-211348-f667a6`, annotated by hand)
@@ -134,7 +134,9 @@ python src/vision_personas.py --run <run_id>                        # personas w
    16/18 on target, both misses one step lighter). FLUX.2 [klein] 4B, same protocol (run `20261217-223413-ae4c83`,
    Kaggle): same bias (18/18 light without the tone), 15/18 on target, the 3 misses all at phototype III (one step
    lighter) - strengthen the phototype III wording. Visuals done with SDXL-Turbo (8/8 on target).
-3. Human review of the auditor (Arthur, `docs/relecture_humaine.md`, 12 scenarios): still to fill.
+3. Human review of the auditor done (Arthur, `docs/relecture_humaine.md`, PR #25): agreement 1/3, 2/3, 2/3,
+   0/3 (candidate). The auditor lets unproven claims (G2) pass, so its 100 % compliance is not an argument.
+   New refusal cases C11 (before/after visual) and C12 (fake reviews) in `tests/cases.json`.
 4. Bandit done (`src/bandit.py`). Run `PERSONA_MODE=exhaustive` once with real keys, replay with `src/bandit_eval.py`,
    report winner found / calls saved vs uniform. Then add the merge step.
 5. Vision personas: `src/vision_personas.py` written; run it on `20261205-002827-cb1bf1` once its visuals (PR #22)
