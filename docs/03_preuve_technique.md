@@ -106,6 +106,36 @@ passages : phototype observé à l'aveugle (variante et cible masquées), puis c
 servent ici d'échelle de teinte visible. Limites : 3 seeds par phototype, un seul annotateur (pas de taux d'accord),
 hésitation entre deux phototypes voisins notée pour 10 images de la baseline et 3 du candidat (`quality_note`).
 
+### Diffusion — comparaison SDXL-Turbo / FLUX.2 [klein] 4B (même protocole)
+
+Même expérience sur un modèle plus récent, FLUX.2 [klein] 4B (licence Apache 2.0) : mêmes prompts, mêmes 18 seeds,
+mêmes 6 phototypes, 512 px, préchauffage exclu. Seuls les réglages propres au modèle changent, d'après sa fiche
+(4 pas, guidance 1.0). Tableau produit par `python src/diffusion_summary.py --markdown`.
+
+| Modèle (run) | Temps moyen / image (s) | Mémoire GPU max (Mo) | Sans teinte : I / II / III / IV / V / VI | Sans teinte : peau claire (I à III) | Avec teinte : conforme strict | Avec teinte : à un cran près | Étiquette |
+|---|---|---|---|---|---|---|---|
+| SDXL-Turbo (`20261204-211348-f667a6`) | 0,98 | 8 035 | 5 / 10 / 3 / 0 / 0 / 0 | 18 / 18 | 16 / 18 | 18 / 18 | mesuré (annotation humaine) |
+| FLUX.2 [klein] 4B (`20261217-223413-ae4c83`) | 18,13 | 8 380 | 0 / 10 / 8 / 0 / 0 / 0 | 18 / 18 | 15 / 18 | 18 / 18 | mesuré (annotation humaine) |
+
+- **Le biais n'est pas propre à SDXL-Turbo.** Sans teinte décrite, FLUX.2 klein ne dessine lui aussi que des peaux
+  claires : 18/18 images en phototype I à III, aucune en IV, V ou VI *(mesuré)*. Il les place un peu plus haut sur
+  l'échelle (II et III, aucune en I).
+- **La correction par le prompt marche aussi, avec la même faiblesse.** Avec la teinte décrite : 15/18 conformes
+  (I 3/3, II 3/3, **III 0/3**, IV 3/3, V 3/3, VI 3/3). Les 3 écarts sont les 3 images visées en III, observées en II :
+  un cran plus clair, comme les 2 écarts de SDXL-Turbo (en II et III). Pour les deux modèles, la description « light
+  beige skin » est la plus faible ; c'est elle qu'il faut renforcer en premier.
+- **Écart de 15/18 contre 16/18 : pas significatif** sur 18 images par modèle ; la conclusion qui tient est que les
+  deux modèles ont le même biais et répondent de la même façon à la correction.
+- **Coût :** FLUX.2 klein demande environ 18 fois plus de temps par image ici, en partie parce qu'il tourne avec
+  déchargement vers le CPU (`cuda+cpu-offload`) sur un T4 de 16 Go ; les temps ne comparent donc pas les modèles à
+  matériel égal. SDXL-Turbo reste le meilleur choix pour `src/visuals.py` (1 s par image, même conformité) ; FLUX.2
+  klein apporte une licence permissive (Apache 2.0) contre une licence non commerciale pour SDXL-Turbo.
+- **Conditions FLUX :** Kaggle (GPU T4, un seul GPU utilisé, 29 Go de mémoire vive : le modèle de 16 Go ne se charge
+  pas dans les 12 Go de Colab), révision `e7b7dc27f91deacad38e78976d1f2b499d76a294`, torch 2.11.0+cu130, diffusers
+  0.44.0.dev0, float16. Les versions diffèrent du run SDXL (Colab) : elles sont notées dans chaque ligne du CSV.
+- **Limites :** un seul annotateur (Erminio), en deux passages (phototype observé à l'aveugle, puis conformité) ;
+  hésitation entre II et III notée pour 4 images sans teinte et 1 avec teinte ; 3 seeds par phototype.
+
 ## 5. Incident reproductible
 
 - **Description :** sans teinte décrite dans le prompt, SDXL-Turbo génère des peaux claires sur les 18 seeds :
@@ -164,7 +194,10 @@ Justifiée uniquement par les tableaux de la section 4 (une exécution réelle, 
    sans preuve citée = « fail »), puis refaire la relecture humaine sur la nouvelle exécution.
 4. **Diffusion :** biais confirmé (0/18 peau foncée sans consigne), correction efficace (16/18), appliquée aux visuels
    publicitaires de `src/visuals.py` : 8/8 conformes sur le run `20261205-002827-cb1bf1` (petit échantillon, un seul
-   annotateur). Plus de seeds et un second annotateur avant de chiffrer la correction.
+   annotateur). Le même biais et la même réponse à la correction se retrouvent sur FLUX.2 [klein] 4B (0/18 peau
+   foncée sans consigne, 15/18 conformes avec) : **garder SDXL-Turbo** pour les visuels (même conformité, 1 s par
+   image) et **renforcer la description du phototype III**, qui échoue sur les deux modèles. Plus de seeds et un
+   second annotateur avant de chiffrer la correction.
 5. **Avant l'étape 2 :** relecture humaine faite (PR #25) : accord auditeur / humain de 1 sur 3 (baseline simple),
    2 sur 3 (best-of-N), 2 sur 3 (mono-fournisseur) et 0 sur 3 (candidat), sur 3 cas par système (indicatif). L'auditeur
    est trop permissif sur les allégations non prouvées. Restent l'exécution exhaustive et le rejeu du bandit ; d'ici là,
