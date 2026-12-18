@@ -1,4 +1,4 @@
-# Rapport de contribution — mike-brady1 (évaluation et chaîne LLM)
+# Rapport de contribution — Mike-Brady MBOLIM MBOCK (mike-brady1), évaluation et chaîne LLM
 
 17 décembre 2026. Rôle dans le plan d'équipe (`docs/plan_equipe.md`) : évaluation et chaîne LLM, fournisseur Anthropic.
 Chaque chiffre porte son étiquette : *mesuré*, *calculé* ou *encore hypothétique*.

@@ -7,10 +7,10 @@ Dépôt : github.com/mike-brady1/AI-Consulting-Firm-Skincare. Chaque chiffre por
 
 | Membre | GitHub | Rôle |
 |---|---|---|
-| [prénom NOM à compléter] | mike-brady1 | Évaluation et chaîne multi-LLM, coordination |
+| Mike-Brady MBOLIM MBOCK | mike-brady1 | Évaluation et chaîne multi-LLM, coordination |
 | Komlan Junior Hervé Erminio DORKENOO | Dknjr | Visuels (diffusion), biais de teinte, personas « vision » |
 | Gilles Arthur BOKAGNE KEMOGNE | arthur-bokagne | Qualité, conformité et données |
-| Joseph [NOM à compléter] | jtsapfack | Interface « Mini Netflix » et livrables |
+| Joseph Fabrice TSAPFACK | jtsapfack | Interface « Mini Netflix » et livrables |
 
 ## 1. Résumé
 
@@ -196,7 +196,7 @@ charge) ; **GO** pour la démonstration du POC.
 | 3 | Baselines sur le même modèle que le mono-fournisseur | mike-brady1 | budget |
 | 3 | TP09 : API avec health/readiness, Docker Compose, deux paliers de charge, panne contrôlée, tableau de bord, SLO et alertes, runbook | équipe | répartition à décider |
 | 3 | Green AI : énergie et CO₂e (méthode et facteur d'émission explicites) ; tokens par appel | équipe | — |
-| 3 | Seconde annotation à l'aveugle (teintes, relecture), noms complets des membres, tag stable du dépôt | équipe | — |
+| 3 | Seconde annotation à l'aveugle (teintes, relecture), tag stable du dépôt | équipe | — |
 
 **Budget.** Les exécutions réelles sont suspendues : chaque évaluation complète coûte environ 2 €, y compris quand elle
 échoue (3 lancements sur 5 ont échoué ou ont été interrompus), et un seul membre paie la partie Anthropic. Pistes :
@@ -210,5 +210,5 @@ budget commun, exécution limitée au système candidat, moins de cas, ou modèl
 | Dépôt Git (code, tests, configuration sans secret, README, lancement) | Fait ; tag stable à poser |
 | Documentation d'architecture et d'industrialisation | Architecture faite ; industrialisation partielle (section 8) |
 | Résultats et preuves (tests, sorties, traces, benchmark, coûts) | Faits pour J1 et la comparaison J2 ; charge, panne, dashboard et Green AI manquants |
-| Contributions (noms, rôles, preuves) | Fait, noms complets à compléter |
+| Contributions (noms, rôles, preuves) | Fait |
 | Démonstration (5 min) | Scénario `docs/demo.md` prêt |
