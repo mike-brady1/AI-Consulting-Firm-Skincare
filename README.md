@@ -127,6 +127,7 @@ Les alias `...-latest` évoluent : la version réellement utilisée est notée d
 | Sorties complètes | `experiments/outputs/<run_id>.json` |
 | Rejeu du bandit (gagnant retrouvé, appels économisés) | `experiments/bandit_<run_id>.csv` |
 | Document de preuve technique | `docs/03_preuve_technique.md` |
+| Rapport explicatif complet : le projet, chaque composant, chaque choix technique et ses alternatives | `docs/rapport_explicatif.md` (version PDF : `docs/rapport_explicatif.pdf`) |
 
 ## Données et sécurité
 
